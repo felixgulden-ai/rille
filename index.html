@@ -119,6 +119,7 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 #dock button.on:not(:active){transform:none}
 #dock #pp{box-shadow:inset 0 2px 2px #fff,inset 0 -3px 6px #0002,0 6px 18px #0005}
 #card header button,#lib nav .sel{box-shadow:inset 0 1px 1px #fff8,0 2px 8px #0003}
+#stage,#lib{-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -583,19 +584,20 @@ $('q').oninput=()=>{clearTimeout(typing);typing=setTimeout(async()=>{
  }catch(e){note(e.message)}
 },400)};
 $('cx').onclick=()=>$('card').hidden=true;
-$('card').onclick=e=>{if(e.target===$('card'))$('card').hidden=true};
+$('card').onclick=e=>{if(e.target===$('card')&&Date.now()-held>700)$('card').hidden=true};
 
 let sw=null;
 const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition=x?'none':'transform .35s ease-out,opacity .35s';l.transform=x?`translate3d(${x}px,0,0)`:'';l.opacity=''});
 const fly=d=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition='transform .28s ease-in,opacity .28s';l.transform=`translate3d(${d*700}px,0,0)`;l.opacity=0});
 deck.addEventListener('pointerdown',e=>{
  if(sw||e.target.closest('#plate,#arm'))return;
- sw={x:e.clientX,dx:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')};deck.setPointerCapture(e.pointerId);
+ sw={x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')};deck.setPointerCapture(e.pointerId);
 });
-deck.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id){sw.dx=e.clientX-sw.x;if(!sw.raf)sw.raf=requestAnimationFrame(()=>{if(sw){sw.raf=0;slide(sw.dx*.7)}})}});
+deck.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id){sw.dx=e.clientX-sw.x;sw.dy=e.clientY-sw.y;if(!sw.raf)sw.raf=requestAnimationFrame(()=>{if(sw){sw.raf=0;slide(Math.abs(sw.dx)>Math.abs(sw.dy)?sw.dx*.7:0)}})}});
 const release=e=>{
  if(!sw||e.pointerId!==sw.id)return;
- const {dx,cover}=sw;sw=null;
+ const {dx,dy,cover}=sw;sw=null;
+ if(e.type==='pointerup'&&dy<-90&&-dy>Math.abs(dx)){slide(0);$('libbtn').onclick();return}
  if(e.type==='pointerup'&&Math.abs(dx)>110&&s.id&&!demo){
   flick=Math.sign(dx);fly(flick);cmd(dx<0?'/next':'/previous','POST');setTimeout(poll,200);setTimeout(poll,1000);
   setTimeout(()=>{flick=0;if(!swapping)slide(0)},2500);
@@ -635,6 +637,21 @@ const unstick=e=>{
 ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,unstick));
 document.addEventListener('visibilitychange',()=>{sw=null;scr=null;drag=false;swapping=false;slide(0)});
 let busy=0;setInterval(()=>{busy=swapping?busy+1:0;if(busy>3){swapping=false;busy=0;slide(0)}},1000);
+let held=0,hold=null,hx=0,hy=0;
+const disc_=$('disc'), stop_=()=>clearTimeout(hold);
+disc_.addEventListener('pointerdown',e=>{
+ stop_();hx=e.clientX;hy=e.clientY;
+ hold=setTimeout(()=>{if(drag)return;scr=null;held=Date.now();$('color').onclick()},550);
+});
+disc_.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>10)stop_()});
+['pointerup','pointercancel'].forEach(n=>disc_.addEventListener(n,stop_));
+let ly=null,lx=0;
+$('lib').addEventListener('touchstart',e=>{ly=e.touches.length===1?e.touches[0].clientY:null;lx=e.touches[0].clientX},{passive:true});
+$('lib').addEventListener('touchend',e=>{
+ if(ly===null)return;
+ const t=e.changedTouches[0],dy=t.clientY-ly;ly=null;
+ if(dy>100&&dy>Math.abs(t.clientX-lx)*1.5)$('lib').hidden=true;
+},{passive:true});
 const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
