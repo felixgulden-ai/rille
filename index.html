@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Rille">
 <link rel="apple-touch-icon" id="icon">
 <title>Rille</title>
@@ -55,7 +55,6 @@ main{padding:env(safe-area-inset-top) 8px 0}
 :root{transition:--v 1s,--l 1s}
 html{background:var(--l)}
 body{background:none}
-@media(display-mode:standalone){html{height:calc(100% + env(safe-area-inset-top))}body,main{height:100%}}
 main{z-index:0}
 main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent 55%,var(--l) 97%)}
 #wind{position:fixed;top:max(40px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:99px;background:#000a;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .25s;opacity:0;white-space:nowrap}
@@ -101,6 +100,11 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 #rows.grid i{display:block;width:100px;height:100px;border-radius:50%;box-shadow:0 8px 18px #0008}
 #rows.grid .sel{background:#fff2}
 #fx .eq{transform-origin:0 -170px;animation:eq .5s ease-in-out infinite alternate}@keyframes eq{to{transform:scaleY(.25)}}
+#card{display:flex;align-items:center;justify-content:center}
+#card[hidden]{display:none}
+#card>div{height:min(720px,calc(100% - 48px))}
+#rows{min-height:0;padding-bottom:24px}
+#rows h3{grid-column:1/-1;font-size:15px;opacity:.65;margin:10px 4px 0;text-align:left}
 </style>
 </head>
 <body>
@@ -124,6 +128,7 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 <g id="disc">
 <circle id="vinyl" r="350" stroke="#ffffff55" stroke-width="2"/>
 <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".07"></g>
+<g id="liq" clip-path="url(#kc)" style="display:none;pointer-events:none"><path/><circle r="17"/><circle r="11"/><circle r="8"/><circle r="13"/></g>
 <g id="spin">
 <image id="skin" x="-350" y="-350" width="700" height="700" clip-path="url(#kc)" preserveAspectRatio="xMidYMid slice"/><g id="fx"></g>
 <circle r="154" fill="#171418" stroke="#e8d8c8" stroke-width="4"/>
@@ -176,7 +181,7 @@ const icon=()=>$('pp').querySelector('path').setAttribute('d',s.playing?'M6 4h4v
 
 for(let r=146;r<=334;r+=6)$('grooves').insertAdjacentHTML('beforeend',`<circle r="${r}"/>`);
 const rnd=(a,b)=>a+Math.random()*(b-a), TAU=6.283;
-const designs=[['Glitzer','var(--v)',.62,'glitter'],['Galaxie','#0b0624',1,'galaxy','stars'],['Neon','#08080c',1,'neon','comets'],['Hologramm','#bbb',1,'holo','comets'],['Marmor','var(--v)',.95,'marble'],['Picture Disc','#111',1,'cover'],['Schwarz','#0c0c0e',.97],['Bernstein','#b8680f',.72],['Rubinrot','#9c1830',.75],['Lava','#200404',1,'lava','bubbles'],['Aurora','#04141c',1,'aurora','ribbons'],['Synthwave','#1a0533',1,'synth','comets'],['Gold','#c9992e',1,'gold','stars'],['Tie-Dye','#333',1,'tiedye'],['Sakura','#f4b6c8',1,'sakura','petals'],['Equalizer','#0a0a12',1,'','eq']];
+const designs=[['Glitzer','var(--v)',.62,'glitter'],['Galaxie','#0b0624',1,'galaxy','stars'],['Neon','#08080c',1,'neon','comets'],['Hologramm','#bbb',1,'holo','comets'],['Marmor','var(--v)',.95,'marble'],['Picture Disc','#111',1,'cover'],['Schwarz','#0c0c0e',.97],['Bernstein','#b8680f',.72],['Rubinrot','#9c1830',.75],['Lava','#200404',1,'lava','bubbles'],['Aurora','#04141c',1,'aurora','ribbons'],['Synthwave','#1a0533',1,'synth','comets'],['Gold','#c9992e',1,'gold','stars'],['Tie-Dye','#333',1,'tiedye'],['Sakura','#f4b6c8',1,'sakura','petals'],['Equalizer','#0a0a12',1,'','eq'],['Flüssig Weiß','#aab4c2',.3,'','liquid'],['Flüssig Songfarbe','#aab4c2',.3,'','liquidc']];
 const cache={};
 function skin(kind){
  if(cache[kind])return cache[kind];
@@ -195,7 +200,16 @@ function skin(kind){
  if(kind==='sakura'){g.fillStyle='#f7c3d2';g.fillRect(0,0,700,700);for(let i=0;i<60;i++){const x=rnd(0,700),y=rnd(0,700);for(let k=0;k<5;k++)dot(x+9*Math.cos(k*1.26),y+9*Math.sin(k*1.26),8,'#fff',.85);dot(x,y,4,'#e0527f')}}
  return cache[kind]=c.toDataURL();
 }
-let v=+store.get('v')||0;
+let v=+store.get('v')||0, liquid=false, tilt=0, tv=0, last_=0, wave=0;
+function slosh(dt){
+ const turnBy=((rot-last_)%360+540)%360-180, spin=Math.max(-700,Math.min(700,turnBy/Math.max(dt,.008)));last_=rot;
+ tv+=((spin*.0011-tilt)*28-tv*2.2)*dt;tilt=Math.max(-.9,Math.min(.9,tilt+tv*dt));
+ wave+=dt*(2.5+Math.abs(spin)/90);
+ const amp=7+Math.min(34,Math.abs(tv)*28);let d='M-380 420';
+ for(let x=-380;x<=380;x+=38)d+=`L${x} ${(30+tilt*x+Math.sin(x/75+wave)*amp+Math.sin(x/41-wave*1.7)*amp*.45).toFixed(1)}`;
+ const g=$('liq');g.firstElementChild.setAttribute('d',d+'L380 420Z');
+ [...g.children].slice(1).forEach((c,i)=>{const a=(rot*(.5+i*.12)+i*95)*Math.PI/180,r=195+i*40;c.setAttribute('cx',r*Math.cos(a));c.setAttribute('cy',r*Math.sin(a))});
+}
 function look(){
  const [,fill,alpha,kind,fx]=designs[v%designs.length], disc=$('vinyl'), im=$('skin');
  disc.style.fill=fill;disc.setAttribute('fill-opacity',alpha);
@@ -208,6 +222,7 @@ function look(){
  if(fx==='ribbons')['#2bffb0','#22c8ff','#c08bff'].forEach((col,i)=>h+=`<circle class="run" style="animation-duration:${7+i*3}s" r="${190+i*60}" fill="none" stroke="${col}" stroke-width="10" stroke-opacity=".6" stroke-linecap="round" stroke-dasharray="${200+i*80} 2500"/>`);
  if(fx==='petals'){h='<g class="run" style="animation-duration:14s">';for(let i=0;i<16;i++){const r=rnd(180,330),a=rnd(0,TAU);h+=`<ellipse cx="${r*Math.cos(a)}" cy="${r*Math.sin(a)}" rx="13" ry="7" fill="#e86a92"/>`}h+='</g>'}
  if(fx==='eq')for(let i=0;i<48;i++)h+=`<g transform="rotate(${i*7.5})"><rect class="eq" style="animation-delay:-${rnd(0,1)}s;animation-duration:${rnd(.35,.8)}s" x="-7" y="-320" width="14" height="150" rx="7" fill="hsl(${i*7.5} 90% 60%)"/></g>`;
+ liquid=!!fx&&fx.startsWith('liquid');$('liq').style.display=liquid?'':'none';$('liq').style.fill=fx==='liquidc'?'var(--v)':'#fff';
  $('fx').innerHTML=h;store.set('v',v);
 }
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
@@ -314,6 +329,7 @@ function frame(ts){
  if(scr||sw||swapping)speed=0;
  else speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
  rot=(rot+speed*dt)%360;
+ if(liquid&&!sw&&!swapping)slosh(dt);
  $('stage').classList.toggle('still',!s.playing||!!sw||swapping);
  const p=now();
  if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
@@ -345,12 +361,17 @@ $('prev').onclick=()=>demo?(s.pos=0,s.at=Date.now()):cmd('/previous','POST');
 $('next').onclick=()=>demo?(s.pos=0,s.at=Date.now()):cmd('/next','POST');
 $('color').onclick=()=>{
  card('Plattendesign');const box=$('rows');box.textContent='';box.className='grid';
- designs.forEach(([name,fill,,kind],i)=>{
-  const b=document.createElement('button'),disc=document.createElement('i'),url=kind==='cover'?s.img:kind?skin(kind):'';
-  disc.style.background=`radial-gradient(circle,var(--l) 0 24%,#fff8 25% 26%,transparent 27%),${url?`url("${url}") center/cover,`:''}${fill}`;
-  if(i===v%designs.length)b.className='sel';
-  b.append(disc,name);b.onclick=()=>{v=i;look();$('card').hidden=true};box.append(b);
- });
+ for(const [head,anim] of [['Animiert',true],['Ohne Animation',false]]){
+  const h=document.createElement('h3');h.textContent=head;box.append(h);
+  designs.forEach(([name,fill,,kind,fx],i)=>{
+   if(!!fx!==anim)return;
+   const b=document.createElement('button'),disc=document.createElement('i'),url=kind==='cover'?s.img:kind?skin(kind):'';
+   const base=fx&&fx.startsWith('liquid')?`linear-gradient(170deg,#aab4c255 52%,${fx==='liquidc'?'var(--v)':'#fff'} 53%)`:`${url?`url("${url}") center/cover,`:''}${fill}`;
+   disc.style.background=`radial-gradient(circle,var(--l) 0 24%,#fff8 25% 26%,transparent 27%),${base}`;
+   if(i===v%designs.length)b.className='sel';
+   b.append(disc,name);b.onclick=()=>{v=i;look();$('card').hidden=true};box.append(b);
+  });
+ }
 };
 $('out').onclick=()=>{$('lib').hidden=true;demo=false;s.playing=false;logout()};
 $('login').onclick=login;
