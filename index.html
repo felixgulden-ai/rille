@@ -93,12 +93,15 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 .tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.05}}
 .run{animation:run 6s linear infinite}@keyframes run{to{transform:rotate(-360deg)}}
 .still #fx *{animation-play-state:paused}
+#stage>div{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden}
+#bg{filter:none}
+#dock button.on{background:#fff3}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <main>
-<div id="stage"><svg id="sleeve" viewBox="0 0 1200 840"><defs>
+<div id="stage"><div id="sleeve"><svg viewBox="0 0 1200 840"><defs>
 <radialGradient id="shade"><stop offset=".86" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>
 <linearGradient id="sheen" x2="1" y2="1"><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="ph" x2="1" y2="1"><stop stop-color="#6d3bb0"/><stop offset="1" stop-color="#f08a6c"/></linearGradient>
@@ -111,7 +114,7 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 <image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
 </g>
 </g>
-</svg><svg id="plate" viewBox="0 0 1200 840"><g transform="translate(760 400)">
+</svg></div><div id="plate"><svg viewBox="0 0 1200 840"><g transform="translate(760 400)">
 <circle cx="8" cy="18" r="390" fill="url(#shade)"/>
 <g id="disc">
 <circle id="vinyl" r="350" stroke="#ffffff55" stroke-width="2"/>
@@ -127,7 +130,7 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 <circle r="13" fill="#d9dce0" stroke="#000" stroke-width="5" stroke-opacity=".35"/>
 </g>
 </g>
-</svg><svg id="deck" viewBox="0 0 1200 840"><g transform="translate(1130 130)">
+</svg></div><svg id="deck" viewBox="0 0 1200 840"><g transform="translate(1130 130)">
 <circle r="56" fill="#0003" stroke="#fff2"/>
 <g id="arm">
 <rect x="-90" y="-45" width="590" height="90" fill="transparent"/>
@@ -140,7 +143,7 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 </g>
 </svg></div>
 <section id="panel"><div class="bar"><div id="fill"></div></div><p id="time"></p>
-<nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
+<nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
 </main>
 <div id="lib" hidden><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><p id="libmsg"></p><div id="shelf"></div><footer><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="add">Playlist per Link</button></div></footer></div>
 <div id="card" hidden><div><header><b id="ct"></b><button id="cx">Fertig</button></header><input id="q" type="search" placeholder="Song oder Album" autocorrect="off"><div id="rows"></div></div></div>
@@ -229,6 +232,9 @@ function tint(url){
  const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>paint(275,35);
  im.onload=()=>{
   if(url!==s.img)return;
+  const a=document.createElement('canvas'),z=document.createElement('canvas');a.width=a.height=7;z.width=z.height=96;
+  a.getContext('2d').drawImage(im,0,0,7,7);const q=z.getContext('2d');q.drawImage(a,0,0,96,96);q.fillStyle='#0005';q.fillRect(0,0,96,96);
+  try{$('bg').style.backgroundImage=`url(${z.toDataURL()})`}catch(e){}
   const cv=document.createElement('canvas');cv.width=cv.height=40;
   const x=cv.getContext('2d');x.drawImage(im,0,0,40,40);
   let d;try{d=x.getImageData(0,0,40,40).data}catch(e){return paint(275,35)}
@@ -250,23 +256,21 @@ const wait_=ms=>new Promise(r=>setTimeout(r,ms));
 function paintSong(){
  const u=s.img;setTimeout(()=>tint(u),850);
  u?$('art').setAttribute('href',u):$('art').removeAttribute('href');
- $('bg').style.backgroundImage=u?`url("${u}")`:'';
+ if(!u)$('bg').style.backgroundImage='';
  if(designs[v%designs.length][3]==='cover')look();
  fit('title',s.name);fit('artist',s.by);
 }
 async function swap(){
- const me=++turn, d=flick, parts=[[$('plate'),d?d*420:170],[$('sleeve'),d?d*420:-170]];
- flick=0;
- const off=x=>({transform:`translateX(${x}px) scale(.92)`,opacity:0}), on={transform:'translateX(0px) scale(1)',opacity:1};
- swapping=true;
- parts.forEach(([el,x])=>{el.getAnimations().forEach(a=>a.cancel());const from={transform:el.style.transform||on.transform,opacity:1};el.style.transition='';el.style.transform='';el.animate([from,off(x)],{duration:360,easing:'cubic-bezier(.55,0,.85,.35)',fill:'forwards'})});
+ const me=++turn, d=flick, els=[$('sleeve'),$('plate')];flick=0;swapping=true;
+ const at=(x,a)=>({transform:`translate3d(${x}px,0,0)`,opacity:a});
+ if(!d)els.forEach((el,i)=>{el.getAnimations().forEach(a=>a.cancel());el.animate([at(0,1),at(i?170:-170,0)],{duration:280,easing:'ease-in',fill:'forwards'})});
  const im=new Image();im.src=s.img||'';
- await Promise.all([wait_(360),Promise.race([im.decode().catch(()=>{}),wait_(1500)])]);
+ await Promise.all([wait_(d?120:280),Promise.race([im.decode().catch(()=>{}),wait_(1200)])]);
  if(me!==turn)return;
  paintSong();speed=0;
- parts.forEach(([el,x])=>{el.getAnimations().forEach(a=>a.cancel());el.animate([off(d?-x:x),on],{duration:800,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})});
- $('bg').animate([{opacity:.25},{opacity:1}],{duration:1100,easing:'ease-out'});
- swapping=false;
+ els.forEach((el,i)=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition=el.style.transform=el.style.opacity='';el.animate([at(d?-d*420:i?170:-170,0),at(0,1)],{duration:550,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
+ await wait_(550);
+ if(me===turn)swapping=false;
 }
 function show(n){
  const changed=n.id!==s.id;
@@ -293,14 +297,15 @@ function toggle(on){
 }
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
- if(scr)speed=0;
- speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
+ if(scr||sw||swapping)speed=0;
+ else speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
  rot=(rot+speed*dt)%360;
- $('stage').classList.toggle('still',!s.playing);
+ $('stage').classList.toggle('still',!s.playing||!!sw||swapping);
  const p=now();
  if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
- $('spin').setAttribute('transform',`rotate(${rot})`);
+ if(speed>.5)$('spin').setAttribute('transform',`rotate(${rot})`);
+ hiss();
  $('arm').setAttribute('transform',`rotate(${angle})`);
  $('fill').style.width=p/s.dur*100+'%';
  $('time').textContent=s.id?fmt(p)+' / '+fmt(s.dur):'0:00';
@@ -524,7 +529,8 @@ $('cx').onclick=()=>$('card').hidden=true;
 $('card').onclick=e=>{if(e.target===$('card'))$('card').hidden=true};
 
 let sw=null;
-const deck=$('stage'), slide=x=>['plate','sleeve'].forEach(i=>{const l=$(i).style;l.transition=x?'none':'transform .45s cubic-bezier(.16,1,.3,1)';l.transform=x?`translate3d(${x}px,0,0)`:''});
+const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition=x?'none':'transform .35s ease-out,opacity .35s';l.transform=x?`translate3d(${x}px,0,0)`:'';l.opacity=''});
+const fly=d=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition='transform .28s ease-in,opacity .28s';l.transform=`translate3d(${d*700}px,0,0)`;l.opacity=0});
 deck.addEventListener('pointerdown',e=>{
  if(sw||e.target.closest('#plate,#arm'))return;
  sw={x:e.clientX,dx:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')};deck.setPointerCapture(e.pointerId);
@@ -534,11 +540,27 @@ const release=e=>{
  if(!sw||e.pointerId!==sw.id)return;
  const {dx,cover}=sw;sw=null;
  if(e.type==='pointerup'&&Math.abs(dx)>110&&s.id&&!demo){
-  flick=Math.sign(dx);cmd(dx<0?'/next':'/previous','POST');
+  flick=Math.sign(dx);fly(flick);cmd(dx<0?'/next':'/previous','POST');setTimeout(poll,200);setTimeout(poll,1000);
   setTimeout(()=>{flick=0;if(!swapping)slide(0)},2500);
  }else{slide(0);if(e.type==='pointerup'&&cover&&Math.abs(dx)<8)tracks()}
 };
 deck.addEventListener('pointerup',release);deck.addEventListener('pointercancel',release);
+let crk=store.get('crk')==='1',cn=null;
+function hiss(){
+ const want=crk&&s.playing&&!scr&&ac&&ac.state==='running';
+ if(cn&&(!want||cn.context!==ac)){try{cn.stop()}catch(e){}cn=null}
+ if(!want||cn)return;
+ const sr=ac.sampleRate,b=ac.createBuffer(1,sr*9,sr),d=b.getChannelData(0);let low=0,pop=0;
+ for(let i=0;i<d.length;i++){
+  low+=((Math.random()-.5)-low)*.02;
+  if(Math.random()<14/sr)pop=(Math.random()-.5)*(Math.random()<.08?1.6:.5);
+  pop*=.93;d[i]=low*.12+(Math.random()-.5)*.012+pop;
+ }
+ cn=ac.createBufferSource();cn.buffer=b;cn.loop=true;
+ const g=ac.createGain();g.gain.value=.35;cn.connect(g).connect(ac.destination);cn.start();
+}
+const mark=()=>$('crk').classList.toggle('on',crk);mark();
+$('crk').onclick=()=>{crk=!crk;store.set('crk',crk?'1':'0');audio();mark();$('wind').textContent=crk?'Knistern an':'Knistern aus';$('wind').classList.add('on');setTimeout(()=>$('wind').classList.remove('on'),1400)};
 const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
