@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rille">
+<link rel="apple-touch-icon" id="icon">
+<title>Rille</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+body{--bg:#2a1d15;--fg:#f3e7d3;--p1:#8a5a34;--p2:#4a2c18}
+body[data-t=schiefer]{--bg:#17191d;--fg:#eef0f3;--p1:#3a3f47;--p2:#22252b}
+body[data-t=porzellan]{--bg:#dfe3e8;--fg:#1c2430;--p1:#fff;--p2:#e4e8ed}
+body[data-t=cover]{--bg:#101014;--fg:#fff;--p1:#55555a;--p2:#1c1c20}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:400 17px 'Bricolage Grotesque',-apple-system,sans-serif;transition:background .5s,color .5s}
+#bg{position:fixed;inset:-80px;background:center/cover;filter:blur(50px) brightness(.55);opacity:0;transition:opacity .8s}
+body[data-t=cover] #bg{opacity:1}
+main{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px;text-align:center;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom))}
+@media(orientation:landscape){main{grid-template:minmax(0,1fr)/minmax(0,1fr) 30%;align-items:center}}
+#deck{width:100%;height:100%;min-height:0;filter:drop-shadow(0 24px 30px #0006)}
+#arm{touch-action:none;cursor:grab}
+h1{font-size:clamp(24px,3.2vw,38px);line-height:1.15;overflow-wrap:anywhere}
+#artist{opacity:.7;margin:6px 0 22px}
+.bar{height:4px;border-radius:4px;background:#8884;overflow:hidden}
+#fill{height:100%;width:0;background:var(--fg)}
+#time{font-size:13px;opacity:.6;margin:8px;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:#8883;border:0;border-radius:99px;padding:11px 18px;margin:4px;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.92)}
+.ctl button{width:68px;height:68px;padding:0;font-size:24px;vertical-align:middle}
+.ctl #pp{width:86px;height:86px;background:var(--fg);color:var(--bg)}
+#msg,#err{min-height:22px;font-size:14px;margin:10px 0}
+#setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#000b;color:#fff;overflow:auto}
+#setup[hidden]{display:none}
+#setup div{max-width:440px}
+input{width:100%;font:inherit;padding:14px;border-radius:12px;border:0;margin:14px 0 8px;-webkit-user-select:text;user-select:text}
+code{display:block;word-break:break-all;background:#fff2;padding:10px;border-radius:8px;margin-top:8px;-webkit-user-select:all;user-select:all}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+<svg id="deck" viewBox="0 0 1000 800" aria-label="Plattenspieler">
+<defs>
+<linearGradient id="wood" x2="1" y2="1"><stop style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient>
+<linearGradient id="sheen" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".17"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="lc"><circle r="132"/></clipPath>
+</defs>
+<rect width="1000" height="800" rx="44" fill="url(#wood)"/>
+<g transform="translate(420 400)">
+<circle r="362" fill="#0004"/><circle r="352" fill="#b9bdc2"/>
+<g id="plate">
+<circle id="vinyl" r="342"/>
+<g id="grooves" fill="none" stroke="#fff" stroke-opacity=".07"></g>
+<circle r="342" fill="url(#sheen)"/>
+<g id="spin"><circle r="132" fill="#e8a13a"/><image id="art" x="-132" y="-132" width="264" height="264" clip-path="url(#lc)" preserveAspectRatio="xMidYMid slice"/><circle cy="-112" r="5" fill="#fffa"/></g>
+<circle r="10" fill="#d9dce0" stroke="#555" stroke-width="2"/>
+</g>
+</g>
+<g transform="translate(870 150)">
+<circle r="62" fill="#0003"/><circle r="48" fill="#c9cdd2"/>
+<g id="arm">
+<rect x="-110" y="-50" width="620" height="100" fill="transparent"/>
+<path d="M-70 0H440" stroke="#e8ebee" stroke-width="15" stroke-linecap="round"/>
+<rect x="-108" y="-28" width="56" height="56" rx="11" fill="#8d939a"/>
+<rect x="424" y="-21" width="70" height="42" rx="8" fill="#26282c" stroke="#c5c9ce" stroke-width="3"/>
+</g>
+<circle r="21" fill="#6d737a"/>
+</g>
+</svg>
+<section>
+<h1 id="title">Keine Platte aufgelegt</h1>
+<p id="artist">Starte einen Song in Spotify</p>
+<div class="bar"><div id="fill"></div></div>
+<p id="time">0:00</p>
+<div class="ctl"><button id="prev" aria-label="Zurück">⏮&#xFE0E;</button><button id="pp" aria-label="Abspielen oder pausieren">▶&#xFE0E;</button><button id="next" aria-label="Weiter">⏭&#xFE0E;</button></div>
+<p id="msg"></p>
+<button id="design">Design</button><button id="color">Vinylfarbe</button><button id="out">Trennen</button>
+</section>
+</main>
+<div id="setup"><div>
+<h1>Rille mit Spotify verbinden</h1>
+<p>Diese Redirect URI in deiner Spotify-Developer-App eintragen:</p>
+<code id="uri"></code>
+<input id="cid" placeholder="Client ID einfügen" autocapitalize="off" autocorrect="off">
+<button id="login">Mit Spotify verbinden</button><button id="demo">Demo ansehen</button>
+<p id="err"></p>
+</div></div>
+<script>
+const $=id=>document.getElementById(id), mem={};
+const store={
+ get:k=>{try{return localStorage.getItem('rille_'+k)}catch(e){return mem[k]}},
+ set:(k,v)=>{mem[k]=v;try{v==null?localStorage.removeItem('rille_'+k):localStorage.setItem('rille_'+k,v)}catch(e){}}
+};
+const REDIRECT=location.origin+location.pathname;
+let s={playing:false,pos:0,dur:1,at:0}, demo=false, drag=false, speed=0, rot=0, angle=92, last=0, wait=0;
+const say=t=>{$('msg').textContent=$('err').textContent=t};
+const now=()=>Math.min(s.dur,s.pos+(s.playing?Date.now()-s.at:0));
+const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+const icon=()=>$('pp').textContent=s.playing?'❚❚':'▶\uFE0E';
+
+for(let r=146;r<=334;r+=6)$('grooves').insertAdjacentHTML('beforeend',`<circle r="${r}"/>`);
+const themes=['nussbaum','schiefer','porzellan','cover'], vinyls=['#0d0d0f','#7d1a29','#193a66','#9a5a10'];
+let t=+store.get('t')||0, v=+store.get('v')||0;
+function look(){document.body.dataset.t=themes[t%4];$('vinyl').setAttribute('fill',vinyls[v%4]);store.set('t',t);store.set('v',v)}
+
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const rand=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
+async function login(){
+ const cid=$('cid').value.trim();
+ if(!cid)return say('Füge zuerst deine Client ID ein.');
+ if(location.protocol!=='https:'&&location.hostname!=='127.0.0.1')return say('Zum Verbinden muss die Datei online unter https liegen.');
+ const ver=rand(48), state=rand(12);
+ store.set('cid',cid);store.set('ver',ver);store.set('state',state);
+ const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:REDIRECT,state,code_challenge_method:'S256',code_challenge:ch,scope:'user-read-playback-state user-modify-playback-state'});
+}
+function logout(){['rt','at','exp'].forEach(k=>store.set(k,null));$('setup').hidden=false}
+async function token(body){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store.get('cid'),...body})});
+ const j=await r.json();
+ if(!r.ok){if(j.error==='invalid_grant')logout();throw Error('Anmeldung fehlgeschlagen. Bitte neu verbinden.')}
+ store.set('at',j.access_token);store.set('exp',Date.now()+(j.expires_in-60)*1000);
+ if(j.refresh_token)store.set('rt',j.refresh_token);
+}
+async function api(path,method='GET'){
+ if(Date.now()>+store.get('exp'))await token({grant_type:'refresh_token',refresh_token:store.get('rt')});
+ const r=await fetch('https://api.spotify.com/v1/me/player'+path,{method,headers:{Authorization:'Bearer '+store.get('at')}});
+ if(r.status===401)store.set('exp',0);
+ if(r.status===429)wait=Date.now()+1000*(+r.headers.get('Retry-After')||30);
+ if(r.status===404)throw Error('Öffne Spotify und starte kurz einen Song.');
+ if(r.status===403)throw Error('Spotify lehnt ab. Prüfe dein Premium-Abo.');
+ if(!r.ok)throw Error('Spotify antwortet gerade nicht ('+r.status+').');
+ return method==='GET'&&r.status===200?r.json():null;
+}
+function show(n){
+ if(n.img!==s.img){$('art').setAttribute('href',n.img);$('bg').style.backgroundImage=n.img?`url("${n.img}")`:''}
+ if(n.id!==s.id)$('plate').animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'});
+ s={...n,at:Date.now()};
+ $('title').textContent=n.name;$('artist').textContent=n.by;icon();
+}
+async function poll(){
+ if(demo||drag||document.hidden||!store.get('rt')||Date.now()<wait)return;
+ try{
+  const j=await api('?additional_types=episode'), i=j&&j.item;
+  if(!i){s.playing=false;icon();return say('Starte einen Song in Spotify.')}
+  show({id:i.id,name:i.name,by:i.artists?i.artists.map(a=>a.name).join(', '):i.show?.name||'',img:(i.album?.images||i.images||[])[0]?.url||'',playing:j.is_playing,pos:j.progress_ms,dur:i.duration_ms});
+  say('');
+ }catch(e){say(e.message)}
+}
+async function cmd(path,method){
+ if(demo)return;
+ try{await api(path,method);setTimeout(poll,500)}catch(e){say(e.message);setTimeout(poll,500)}
+}
+function toggle(on){
+ if(on===s.playing)return;
+ s.pos=now();s.at=Date.now();s.playing=on;icon();
+ cmd(on?'/play':'/pause','PUT');
+}
+function frame(ts){
+ const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
+ rot=(rot+speed*dt)%360;
+ const p=now();
+ if(!drag)angle+=((s.playing?113+21*p/s.dur:92)-angle)*Math.min(1,dt*4);
+ if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
+ $('spin').setAttribute('transform',`rotate(${rot})`);
+ $('arm').setAttribute('transform',`rotate(${angle})`);
+ $('fill').style.width=p/s.dur*100+'%';
+ $('time').textContent=s.id?fmt(p)+' / '+fmt(s.dur):'0:00';
+ requestAnimationFrame(frame);
+}
+const arm=$('arm');
+arm.onpointerdown=e=>{drag=true;arm.setPointerCapture(e.pointerId)};
+arm.onpointermove=e=>{
+ if(!drag)return;
+ const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('deck').getScreenCTM().inverse());
+ angle=Math.max(92,Math.min(134,Math.atan2(q.y-150,q.x-870)*180/Math.PI));
+};
+arm.onpointercancel=()=>drag=false;
+arm.onpointerup=async()=>{
+ if(!drag)return;drag=false;
+ if(angle<108||!s.id)return toggle(false);
+ s.pos=Math.round(Math.max(0,Math.min(s.dur-3000,(angle-113)/21*s.dur)));s.at=Date.now();
+ await cmd('/seek?position_ms='+s.pos,'PUT');
+ toggle(true);
+};
+$('plate').onclick=$('pp').onclick=()=>s.id&&toggle(!s.playing);
+$('prev').onclick=()=>demo?(s.pos=0,s.at=Date.now()):cmd('/previous','POST');
+$('next').onclick=()=>demo?(s.pos=0,s.at=Date.now()):cmd('/next','POST');
+$('design').onclick=()=>{t++;look()};
+$('color').onclick=()=>{v++;look()};
+$('out').onclick=()=>{demo=false;s.playing=false;logout()};
+$('login').onclick=login;
+$('demo').onclick=()=>{demo=true;say('');$('setup').hidden=true;show({id:'demo',name:'Demo-Platte',by:'Zieh mal am Tonarm',img:'',playing:true,pos:20000,dur:180000})};
+
+const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+document.addEventListener('pointerdown',wake,{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
+
+const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');
+g.fillStyle='#8a5a34';g.fillRect(0,0,180,180);
+[[72,'#0d0d0f'],[28,'#e8a13a'],[5,'#fff']].forEach(([r,f])=>{g.fillStyle=f;g.beginPath();g.arc(90,90,r,0,7);g.fill()});
+$('icon').href=c.toDataURL();
+
+(async()=>{
+ look();requestAnimationFrame(frame);
+ $('uri').textContent=REDIRECT;$('cid').value=store.get('cid')||'';
+ const q=new URLSearchParams(location.search);
+ if(q.has('code')&&q.get('state')===store.get('state')){
+  try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:store.get('ver')})}catch(e){say(e.message)}
+  history.replaceState(null,'',REDIRECT);
+ }
+ if(store.get('rt')){$('setup').hidden=true;poll()}
+ setInterval(poll,3000);
+})();
+</script>
+</body>
+</html>
