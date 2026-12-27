@@ -123,7 +123,6 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 </g>
 <g transform="translate(1130 130)">
 <circle r="56" fill="#0003" stroke="#fff2"/>
-<use href="#arm" id="shadow" style="filter:brightness(0);opacity:.28;pointer-events:none"/>
 <g id="arm">
 <rect x="-90" y="-45" width="590" height="90" fill="transparent"/>
 <path d="M-60 0H410" stroke="#d7dbe0" stroke-width="13" stroke-linecap="round"/>
@@ -270,17 +269,13 @@ function toggle(on){
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(scr)speed=0;
- speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*1.1);
+ speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
  rot=(rot+speed*dt)%360;
  const p=now();
- if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*2.5);
- const goal=s.playing&&!swapping?101+21*p/s.dur:84, up=drag||!s.playing||Math.abs(goal-angle)>1.2?1:0;
- if(lift>.5&&lift+(up-lift)*Math.min(1,dt*5)<=.5)drop();
- lift+=(up-lift)*Math.min(1,dt*5);
- $('shadow').setAttribute('x',5+lift*22);$('shadow').setAttribute('y',8+lift*30);
+ if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
  $('spin').setAttribute('transform',`rotate(${rot})`);
- $('arm').setAttribute('transform',`rotate(${angle}) scale(${1+lift*.04})`);
+ $('arm').setAttribute('transform',`rotate(${angle})`);
  $('fill').style.width=p/s.dur*100+'%';
  $('time').textContent=s.id?fmt(p)+' / '+fmt(s.dur):'0:00';
  requestAnimationFrame(frame);
@@ -338,14 +333,14 @@ function audio(){
    fetch('scratch.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b,a=>own=a.getChannelData(0))).catch(()=>{});
    proc=ac.createScriptProcessor(1024,1,1);
    proc.onaudioprocess=e=>{
-    const o=e.outputBuffer.getChannelData(0), d=!wind&&own?own:v, n=d.length, len=wind||own?n:n/8, vol=wind?.07:own?.4:.22;
+    const o=e.outputBuffer.getChannelData(0), d=!wind&&own?own:v, n=d.length, len=wind||own?n:n/8, vol=wind?.2:own?.8:.55;
     if(performance.now()-moved>70)target=0;
     for(let i=0;i<o.length;i++){
      rate+=(target-rate)*.006;head=((head+rate)%len+len)%len;
      const j=head|0,f=head-j,speed=Math.abs(rate);
      g+=((speed<.06?0:Math.min(1,Math.sqrt(speed)))-g)*.004;
      const x=d[j]*(1-f)+d[(j+1)%n]*f+(Math.random()<.0006?Math.random()-.5:0);
-     lp+=(x-lp)*.32;lp2+=(lp-lp2)*.45;
+     lp+=(x-lp)*.55;lp2+=(lp-lp2)*.65;
      o[i]=lp2*g*vol;
     }
    };
@@ -502,13 +497,7 @@ $('q').oninput=()=>{clearTimeout(typing);typing=setTimeout(async()=>{
 $('cx').onclick=()=>$('card').hidden=true;
 $('card').onclick=e=>{if(e.target===$('card'))$('card').hidden=true};
 
-let lift=1,sw=null;
-function drop(){
- if(!ac||ac.state!=='running')return;
- const b=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=(Math.random()<.002?Math.random()-.5:(Math.random()-.5)*.02)*(1-i/d.length);
- const n=ac.createBufferSource(),g=ac.createGain();g.gain.value=.2;n.buffer=b;n.connect(g).connect(ac.destination);n.start();
-}
+let sw=null;
 const deck=$('deck'), slide=x=>['plate','sleeve'].forEach(i=>$(i).style.transform=x?`translateX(${x}px)`:'');
 deck.addEventListener('pointerdown',e=>{
  if(sw||e.target.closest('#plate,#arm'))return;
