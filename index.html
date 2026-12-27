@@ -251,7 +251,7 @@ function tint(url){
  };
  im.src=url+'?farbe';
 }
-let turn=0, swapping=false, flick=0;
+let turn=0, swapping=false, flick=0, drawn=0;
 const wait_=ms=>new Promise(r=>setTimeout(r,ms));
 function paintSong(){
  const u=s.img;setTimeout(()=>tint(u),850);
@@ -304,7 +304,7 @@ function frame(ts){
  const p=now();
  if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
- if(speed>.5)$('spin').setAttribute('transform',`rotate(${rot})`);
+ if(rot!==drawn&&(drawn=rot)!==null)$('spin').setAttribute('transform',`rotate(${rot})`);
  hiss();
  $('arm').setAttribute('transform',`rotate(${angle})`);
  $('fill').style.width=p/s.dur*100+'%';
@@ -557,7 +557,7 @@ function hiss(){
   pop*=.93;d[i]=low*.12+(Math.random()-.5)*.012+pop;
  }
  cn=ac.createBufferSource();cn.buffer=b;cn.loop=true;
- const g=ac.createGain();g.gain.value=.35;cn.connect(g).connect(ac.destination);cn.start();
+ const g=ac.createGain();g.gain.value=.55;cn.connect(g).connect(ac.destination);cn.start();
 }
 const mark=()=>$('crk').classList.toggle('on',crk);mark();
 $('crk').onclick=()=>{crk=!crk;store.set('crk',crk?'1':'0');audio();mark();$('wind').textContent=crk?'Knistern an':'Knistern aus';$('wind').classList.add('on');setTimeout(()=>$('wind').classList.remove('on'),1400)};
