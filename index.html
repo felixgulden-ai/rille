@@ -105,6 +105,20 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 #card>div{height:min(720px,calc(100% - 48px))}
 #rows{min-height:0;padding-bottom:24px}
 #rows h3{grid-column:1/-1;font-size:15px;opacity:.65;margin:10px 4px 0;text-align:left}
+/* glass */
+#dock,#card>div,#lib nav,#lib header>button,footer button,#wind,#setup button{
+ background:linear-gradient(135deg,#ffffff38,#ffffff0d 45%,#ffffff1f)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(1.9) brightness(1.08);backdrop-filter:blur(16px) saturate(1.9) brightness(1.08);
+ border:1px solid #ffffff2e;
+ box-shadow:inset 0 1.5px 1px #ffffff80,inset 0 -1.5px 1px #ffffff33,inset 0 0 14px #ffffff14,0 12px 34px #0006}
+#card>div{background:linear-gradient(135deg,#ffffff2b,#ffffff08 40%),color-mix(in srgb,var(--l) 62%,transparent)!important;-webkit-backdrop-filter:blur(34px) saturate(1.8);backdrop-filter:blur(34px) saturate(1.8);border-radius:34px}
+#card{background:#0004}
+#dock{padding:9px;gap:4px}
+#dock button{border-radius:99px;transition:transform .45s cubic-bezier(.34,1.8,.5,1),background .25s,box-shadow .25s}
+#dock button:active,#dock button.on{transform:scale(1.14);background:#ffffff30;box-shadow:inset 0 1px 1px #fff9,0 4px 14px #0004}
+#dock button.on:not(:active){transform:none}
+#dock #pp{box-shadow:inset 0 2px 2px #fff,inset 0 -3px 6px #0002,0 6px 18px #0005}
+#card header button,#lib nav .sel{box-shadow:inset 0 1px 1px #fff8,0 2px 8px #0003}
 </style>
 </head>
 <body>
