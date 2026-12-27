@@ -58,6 +58,8 @@ body{background:none}
 @media(display-mode:standalone){html{height:calc(100% + env(safe-area-inset-top))}body,main{height:100%}}
 main{z-index:0}
 main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent 55%,var(--l) 97%)}
+#wind{position:fixed;top:max(40px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:99px;background:#000a;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .25s;opacity:0;white-space:nowrap}
+#wind.on{opacity:1}
 </style>
 </head>
 <body>
@@ -113,6 +115,7 @@ main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 </section>
 </main>
 <div id="lib" hidden><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button><button id="close">Schließen</button><p id="libmsg"></p><div id="grid"></div></div>
+<div id="wind"></div>
 <div id="setup"><div>
 <h1>Rille mit Spotify verbinden</h1>
 <p>Diese Redirect URI in deiner Spotify-Developer-App eintragen:</p>
@@ -281,9 +284,12 @@ const stir=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT
 document.addEventListener('pointerdown',stir);stir();
 const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('deck').getScreenCTM().inverse());
 const dirAt=e=>{const q=pt(e);return Math.atan2(q.y-400,q.x-760)*180/Math.PI};
-let scr=null,ac,flt,gn,osc;
+let scr=null,ac,flt,gn,osc,wg,wo;
+const aim=d=>Math.abs(d.turn)<120?d.from:Math.round(Math.max(0,Math.min(s.dur-3000,d.from+d.turn*100)));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac){ac.close().catch(()=>{});ac=gn=null}});
 function audio(){
  try{
+  if(ac&&(ac.state==='interrupted'||ac.state==='closed')){ac.close().catch(()=>{});ac=null}
   if(!ac){
    if(navigator.audioSession)navigator.audioSession.type='ambient';
    ac=new AudioContext();
@@ -294,6 +300,12 @@ function audio(){
    gn=ac.createGain();gn.gain.value=0;
    src.connect(flt).connect(gn).connect(ac.destination);src.start();
    osc=ac.createOscillator();osc.type='sawtooth';const og=ac.createGain();og.gain.value=.6;osc.connect(og).connect(flt);osc.start();
+   wo=ac.createOscillator();wo.type='square';wo.frequency.value=900;
+   const am=ac.createGain(),lfo=ac.createOscillator(),depth=ac.createGain();
+   am.gain.value=.5;lfo.type='square';lfo.frequency.value=17;depth.gain.value=.5;
+   lfo.connect(depth).connect(am.gain);
+   wg=ac.createGain();wg.gain.value=0;
+   wo.connect(am).connect(wg).connect(ac.destination);wo.start();lfo.start();
   }
   ac.resume();
  }catch(e){}
@@ -310,15 +322,27 @@ plate.onpointermove=e=>{
  const a=dirAt(e),da=((a-scr.a+540)%360)-180;
  scr.a=a;scr.turn+=da;scr.moved+=Math.abs(da);rot+=da;
  if(!drag&&scr.moved>6){drag=true;if(s.playing){s.pos=now();s.playing=false;icon();cmd('/pause','PUT')}}
- if(drag&&gn){const t=ac.currentTime,x=Math.abs(da);
-  flt.frequency.setTargetAtTime(500+x*220+(da>0?600:0),t,.012);osc.frequency.setTargetAtTime(70+x*32+(da>0?70:0),t,.015);
-  gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(Math.min(1.4,x/4),t,.01);gn.gain.setTargetAtTime(0,t+.07,.025)}
+ if(!drag)return;
+ const winding=Math.abs(scr.turn)>=120, x=Math.abs(da), to=aim(scr);
+ if(winding){angle=101+21*to/s.dur;$('wind').textContent=(scr.turn>0?'▶▶ ':'◀◀ ')+fmt(to)+' / '+fmt(s.dur)}
+ $('wind').classList.toggle('on',winding);
+ if(!gn)return;
+ const t=ac.currentTime;
+ const pulse=(g,level)=>{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(level,t,.01);g.gain.setTargetAtTime(0,t+.12,.04)};
+ if(winding){
+  wo.frequency.setTargetAtTime((da>0?1100:520)+x*25,t,.03);
+  pulse(gn,0);pulse(wg,.22);
+ }else{
+  flt.frequency.setTargetAtTime(500+x*220+(da>0?600:0),t,.012);
+  osc.frequency.setTargetAtTime(70+x*32+(da>0?70:0),t,.015);
+  pulse(wg,0);pulse(gn,Math.min(1.4,x/4));
+ }
 };
 plate.onpointerup=plate.onpointercancel=async e=>{
  if(!scr||e.pointerId!==scr.id)return;
  const d=scr;scr=null;
  if(!drag){if(e.type==='pointerup')toggle(!s.playing);return}
- s.pos=Math.round(Math.max(0,Math.min(s.dur-3000,d.from+d.turn/200*1000)));s.at=Date.now();
+ s.pos=aim(d);$('wind').classList.remove('on');s.at=Date.now();
  await cmd('/seek?position_ms='+s.pos,'PUT');
  drag=false;
  if(d.was)toggle(true);
