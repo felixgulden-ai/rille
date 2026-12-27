@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="hsl(275 21% 11%)">
 <meta name="apple-mobile-web-app-title" content="Rille">
 <link rel="apple-touch-icon" id="icon">
 <title>Rille</title>
@@ -120,6 +121,14 @@ footer b{display:block;font-size:24px}footer span{display:block;opacity:.65;min-
 #dock #pp{box-shadow:inset 0 2px 2px #fff,inset 0 -3px 6px #0002,0 6px 18px #0005}
 #card header button,#lib nav .sel{box-shadow:inset 0 1px 1px #fff8,0 2px 8px #0003}
 #stage,#lib{-webkit-touch-callout:none}
+main::before{background:linear-gradient(var(--l) 0,transparent 16%,transparent 58%,var(--l) 97%)!important}
+#vinyl{transition:fill .2s}
+.mix{grid-column:1/-1;padding:8px 6px;text-align:left}
+.mix label{display:block;font-size:14px;margin-top:10px}
+.mix input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:18px;margin:10px 0;padding:0;border-radius:99px;touch-action:none}
+.mix input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
+.mix .hue{background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+.mix .lum{background:linear-gradient(90deg,#000,var(--own),#eee)}
 </style>
 </head>
 <body>
@@ -196,7 +205,7 @@ const icon=()=>$('pp').querySelector('path').setAttribute('d',s.playing?'M6 4h4v
 
 for(let r=146;r<=334;r+=6)$('grooves').insertAdjacentHTML('beforeend',`<circle r="${r}"/>`);
 const rnd=(a,b)=>a+Math.random()*(b-a), TAU=6.283;
-const designs=[['Glitzer','var(--v)',.62,'glitter'],['Galaxie','#0b0624',1,'galaxy','stars'],['Neon','#08080c',1,'neon','comets'],['Hologramm','#bbb',1,'holo','comets'],['Marmor','var(--v)',.95,'marble'],['Picture Disc','#111',1,'cover'],['Schwarz','#0c0c0e',.97],['Bernstein','#b8680f',.72],['Rubinrot','#9c1830',.75],['Lava','#200404',1,'lava','bubbles'],['Aurora','#04141c',1,'aurora','ribbons'],['Synthwave','#1a0533',1,'synth','comets'],['Gold','#c9992e',1,'gold','stars'],['Tie-Dye','#333',1,'tiedye'],['Sakura','#f4b6c8',1,'sakura','petals'],['Equalizer','#0a0a12',1,'','eq'],['Flüssig Weiß','#aab4c2',.3,'','liquid'],['Flüssig Songfarbe','#aab4c2',.3,'','liquidc']];
+const designs=[['Glitzer','var(--v)',.62,'glitter'],['Galaxie','#0b0624',1,'galaxy','stars'],['Neon','#08080c',1,'neon','comets'],['Hologramm','#bbb',1,'holo','comets'],['Marmor','var(--v)',.95,'marble'],['Picture Disc','#111',1,'cover'],['Eigene Farbe','var(--own)',.94],['Lava','#200404',1,'lava','bubbles'],['Aurora','#04141c',1,'aurora','ribbons'],['Synthwave','#1a0533',1,'synth','comets'],['Gold','#c9992e',1,'gold','stars'],['Tie-Dye','#333',1,'tiedye'],['Sakura','#f4b6c8',1,'sakura','petals'],['Equalizer','#0a0a12',1,'','eq'],['Flüssig Weiß','#aab4c2',.3,'','liquid'],['Flüssig Songfarbe','#aab4c2',.3,'','liquidc']];
 const cache={};
 function skin(kind){
  if(cache[kind])return cache[kind];
@@ -225,6 +234,9 @@ function slosh(dt){
  const g=$('liq');g.firstElementChild.setAttribute('d',d+'L380 420Z');
  [...g.children].slice(1).forEach((c,i)=>{const a=(rot*(.5+i*.12)+i*95)*Math.PI/180,r=195+i*40;c.setAttribute('cx',r*Math.cos(a));c.setAttribute('cy',r*Math.sin(a))});
 }
+let hue=+(store.get('hue')??350), lum=+(store.get('lum')??40);
+function ownColor(){document.documentElement.style.setProperty('--own',`hsl(${hue}, ${lum<8?0:75}%, ${lum}%)`);store.set('hue',hue);store.set('lum',lum)}
+ownColor();
 function look(){
  const [,fill,alpha,kind,fx]=designs[v%designs.length], disc=$('vinyl'), im=$('skin');
  disc.style.fill=fill;disc.setAttribute('fill-opacity',alpha);
@@ -270,7 +282,7 @@ async function api(path,method='GET',body){
  return method==='GET'&&r.status===200?r.json():null;
 }
 function fit(id,text){const e=$(id);e.textContent=text;while(e.getComputedTextLength()>250&&text.length>3){text=text.slice(0,-1);e.textContent=text.trim()+'…'}}
-function paint(h,c){const set=(k,sat,l)=>document.documentElement.style.setProperty(k,`hsl(${h} ${sat}% ${l}%)`);set('--v',c,37);set('--l',c*.6,11);set('--a',c,84);set('--d',c*.5,17);set('--m',c*.35,82)}
+function paint(h,c){document.querySelector('meta[name=theme-color]').content=`hsl(${h}, ${Math.round(c*.6)}%, 11%)`;const set=(k,sat,l)=>document.documentElement.style.setProperty(k,`hsl(${h} ${sat}% ${l}%)`);set('--v',c,37);set('--l',c*.6,11);set('--a',c,84);set('--d',c*.5,17);set('--m',c*.35,82)}
 function tint(url){
  if(!url)return paint(275,35);
  const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>paint(275,35);
@@ -386,6 +398,15 @@ $('color').onclick=()=>{
    if(i===v%designs.length)b.className='sel';
    b.append(disc,name);b.onclick=()=>{v=i;look();$('card').hidden=true};box.append(b);
   });
+  if(!anim){
+   const w=document.createElement('div');w.className='mix';
+   w.innerHTML=`<label>Farbe<input type="range" class="hue" min="0" max="360" value="${hue}"></label><label>Helligkeit<input type="range" class="lum" min="4" max="80" value="${lum}"></label>`;
+   w.oninput=e=>{
+    if(e.target.className==='hue')hue=+e.target.value;else lum=+e.target.value;
+    ownColor();v=designs.findIndex(d=>d[0]==='Eigene Farbe');look();
+   };
+   box.append(w);
+  }
  }
 };
 $('out').onclick=()=>{$('lib').hidden=true;demo=false;s.playing=false;logout()};
