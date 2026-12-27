@@ -41,7 +41,6 @@ rect[opacity=".25"]{fill:var(--v);opacity:.7}
 #bg::after{content:"";position:absolute;inset:0;background:var(--v);opacity:.28;transition:background 1s}
 #pp{background:var(--a);color:var(--d)}
 #vinyl,#deck [fill],#deck [stroke],#pp{transition:fill 1s,stroke 1s,background 1s}
-@media(display-mode:standalone){html,body,main{height:100vh}}
 main{padding:env(safe-area-inset-top) 8px 0}
 #panel{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom))}
 .bar,#time{display:none}
@@ -51,6 +50,14 @@ main{padding:env(safe-area-inset-top) 8px 0}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px;margin-top:18px}
 #grid button{height:auto;min-width:0;margin:0;padding:0;background:none;border-radius:0;font-size:14px}
 #grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff2;display:block;margin-bottom:6px}
+@property --v{syntax:'<color>';inherits:true;initial-value:#4d2460}
+@property --l{syntax:'<color>';inherits:true;initial-value:#1d1223}
+:root{transition:--v 1s,--l 1s}
+html{background:var(--l)}
+body{background:none}
+@media(display-mode:standalone){html{height:calc(100% + env(safe-area-inset-top))}body,main{height:100%}}
+main{z-index:0}
+main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent 55%,var(--l) 97%)}
 </style>
 </head>
 <body>
@@ -64,10 +71,11 @@ main{padding:env(safe-area-inset-top) 8px 0}
 <clipPath id="sc"><rect x="30" y="100" width="600" height="600" rx="14"/></clipPath>
 <path id="ring" d="M0-130a130 130 0 1 1-.1 0"/>
 </defs>
-<g transform="rotate(-4 330 400)">
+<g id="sleeve" style="transform-origin:330px 400px"><g transform="rotate(-4 330 400)">
 <rect x="42" y="118" width="600" height="600" rx="18" opacity=".25"/>
 <rect x="30" y="100" width="600" height="600" rx="14" fill="url(#ph)"/>
 <image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
+</g>
 </g>
 <g transform="translate(760 400)">
 <circle cx="8" cy="18" r="390" fill="url(#shade)"/>
@@ -187,11 +195,31 @@ function tint(url){
  };
  im.src=url+'?farbe';
 }
+let turn=0, swapping=false;
+const wait_=ms=>new Promise(r=>setTimeout(r,ms));
+function paintSong(){
+ const u=s.img;tint(u);
+ u?$('art').setAttribute('href',u):$('art').removeAttribute('href');
+ $('bg').style.backgroundImage=u?`url("${u}")`:'';
+ fit('title',s.name);fit('artist',s.by);
+}
+async function swap(){
+ const me=++turn, parts=[[$('plate'),170],[$('sleeve'),-170]];
+ const off=x=>({transform:`translateX(${x}px) scale(.92)`,opacity:0}), on={transform:'translateX(0px) scale(1)',opacity:1};
+ swapping=true;
+ parts.forEach(([el,x])=>{el.getAnimations().forEach(a=>a.cancel());el.animate([on,off(x)],{duration:360,easing:'cubic-bezier(.55,0,.85,.35)',fill:'forwards'})});
+ const im=new Image();im.src=s.img||'';
+ await Promise.all([wait_(360),Promise.race([im.decode().catch(()=>{}),wait_(1500)])]);
+ if(me!==turn)return;
+ paintSong();speed=0;
+ parts.forEach(([el,x])=>{el.getAnimations().forEach(a=>a.cancel());el.animate([off(x),on],{duration:800,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})});
+ $('bg').animate([{opacity:.25},{opacity:1}],{duration:1100,easing:'ease-out'});
+ swapping=false;
+}
 function show(n){
- if(n.img!==s.img){tint(n.img);n.img?$('art').setAttribute('href',n.img):$('art').removeAttribute('href');$('bg').style.backgroundImage=n.img?`url("${n.img}")`:''}
- if(n.id!==s.id)$('plate').animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease-out'});
- s={...n,at:Date.now()};
- fit('title',n.name);fit('artist',n.by);icon();
+ const changed=n.id!==s.id;
+ s={...n,at:Date.now()};icon();
+ if(changed)swap();
 }
 async function poll(){
  if(demo||drag||document.hidden||!store.get('rt')||Date.now()<wait)return;
@@ -217,7 +245,7 @@ function frame(ts){
  speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
  rot=(rot+speed*dt)%360;
  const p=now();
- if(!drag)angle+=((s.playing?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
+ if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
  $('spin').setAttribute('transform',`rotate(${rot})`);
  $('arm').setAttribute('transform',`rotate(${angle})`);
@@ -253,7 +281,7 @@ const stir=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT
 document.addEventListener('pointerdown',stir);stir();
 const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('deck').getScreenCTM().inverse());
 const dirAt=e=>{const q=pt(e);return Math.atan2(q.y-400,q.x-760)*180/Math.PI};
-let scr=null,ac,flt,gn;
+let scr=null,ac,flt,gn,osc;
 function audio(){
  try{
   if(!ac){
@@ -262,14 +290,16 @@ function audio(){
    const buf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=buf.getChannelData(0);
    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
    const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
-   flt=ac.createBiquadFilter();flt.type='bandpass';flt.Q.value=5;
+   flt=ac.createBiquadFilter();flt.type='bandpass';flt.Q.value=3;
    gn=ac.createGain();gn.gain.value=0;
    src.connect(flt).connect(gn).connect(ac.destination);src.start();
+   osc=ac.createOscillator();osc.type='sawtooth';const og=ac.createGain();og.gain.value=.6;osc.connect(og).connect(flt);osc.start();
   }
   ac.resume();
  }catch(e){}
 }
 const plate=$('plate');
+['touchend','pointerup','click'].forEach(n=>document.addEventListener(n,audio,true));
 plate.onpointerdown=e=>{
  if(!s.id||scr)return;
  plate.setPointerCapture(e.pointerId);audio();
@@ -281,8 +311,8 @@ plate.onpointermove=e=>{
  scr.a=a;scr.turn+=da;scr.moved+=Math.abs(da);rot+=da;
  if(!drag&&scr.moved>6){drag=true;if(s.playing){s.pos=now();s.playing=false;icon();cmd('/pause','PUT')}}
  if(drag&&gn){const t=ac.currentTime,x=Math.abs(da);
-  flt.frequency.setTargetAtTime(350+x*190+(da>0?450:0),t,.012);
-  gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(Math.min(.7,x/9),t,.01);gn.gain.setTargetAtTime(0,t+.07,.025)}
+  flt.frequency.setTargetAtTime(500+x*220+(da>0?600:0),t,.012);osc.frequency.setTargetAtTime(70+x*32+(da>0?70:0),t,.015);
+  gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(Math.min(1.4,x/4),t,.01);gn.gain.setTargetAtTime(0,t+.07,.025)}
 };
 plate.onpointerup=plate.onpointercancel=async e=>{
  if(!scr||e.pointerId!==scr.id)return;
