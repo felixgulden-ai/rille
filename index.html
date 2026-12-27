@@ -353,7 +353,7 @@ function toggle(on){
 }
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
- if(scr||sw||swapping)speed=0;
+ if((scr&&drag)||sw||swapping)speed=0;
  else speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
  rot=(rot+speed*dt)%360;
  if(liquid&&!sw&&!swapping)slosh(dt);
