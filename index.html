@@ -10,75 +10,88 @@
 <title>Rille</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
-body{--bg:#2a1d15;--fg:#f3e7d3;--p1:#8a5a34;--p2:#4a2c18}
-body[data-t=schiefer]{--bg:#17191d;--fg:#eef0f3;--p1:#3a3f47;--p2:#22252b}
-body[data-t=porzellan]{--bg:#dfe3e8;--fg:#1c2430;--p1:#fff;--p2:#e4e8ed}
-body[data-t=cover]{--bg:#101014;--fg:#fff;--p1:#55555a;--p2:#1c1c20}
 *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--fg);font:400 17px 'Bricolage Grotesque',-apple-system,sans-serif;transition:background .5s,color .5s}
-#bg{position:fixed;inset:-80px;background:center/cover;filter:blur(50px) brightness(.55);opacity:0;transition:opacity .8s}
-body[data-t=cover] #bg{opacity:1}
-main{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px;text-align:center;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom))}
-@media(orientation:landscape){main{grid-template:minmax(0,1fr)/minmax(0,1fr) 30%;align-items:center}}
-#deck{width:100%;height:100%;min-height:0;filter:drop-shadow(0 24px 30px #0006)}
-#arm{touch-action:none;cursor:grab}
-h1{font-size:clamp(24px,3.2vw,38px);line-height:1.15;overflow-wrap:anywhere}
-#artist{opacity:.7;margin:6px 0 22px}
-.bar{height:4px;border-radius:4px;background:#8884;overflow:hidden}
-#fill{height:100%;width:0;background:var(--fg)}
-#time{font-size:13px;opacity:.6;margin:8px;font-variant-numeric:tabular-nums}
-button{font:inherit;color:inherit;background:#8883;border:0;border-radius:99px;padding:11px 18px;margin:4px;touch-action:manipulation;transition:transform .12s}
-button:active{transform:scale(.92)}
-.ctl button{width:68px;height:68px;padding:0;font-size:24px;vertical-align:middle}
-.ctl #pp{width:86px;height:86px;background:var(--fg);color:var(--bg)}
-#msg,#err{min-height:22px;font-size:14px;margin:10px 0}
-#setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#000b;color:#fff;overflow:auto}
+body{background:#2b1840;color:#fff;font:400 16px 'Bricolage Grotesque',-apple-system,sans-serif}
+#bg{position:fixed;inset:-120px;background:linear-gradient(160deg,#5b2a74,#8a5f70 70%,#9a8a7c) center/cover;filter:blur(70px) saturate(1.3) brightness(.7)}
+main{position:relative;height:100%;display:flex;flex-direction:column;text-align:center;padding:max(20px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
+#deck{flex:1;min-height:0;width:100%}
+#arm{touch-action:none}
+text{text-anchor:middle;fill:#f4ece4}
+#panel{transition:opacity .7s}
+.idle #panel{opacity:0;pointer-events:none}
+.bar{height:3px;max-width:420px;margin:auto;border-radius:3px;background:#fff3;overflow:hidden}
+#fill{height:100%;width:0;background:#fff}
+#time{font-size:12px;opacity:.6;margin:6px;font-variant-numeric:tabular-nums}
+button{font:inherit;color:#fff;background:#ffffff1c;border:0;border-radius:99px;min-width:54px;height:54px;padding:0 18px;margin:0 5px;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.9)}
+#pp{width:64px;height:64px;background:#fff;color:#241531;vertical-align:middle}
+#msg,#err{min-height:20px;font-size:14px;margin-top:6px}
+#setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#000c;overflow:auto}
 #setup[hidden]{display:none}
 #setup div{max-width:440px}
 input{width:100%;font:inherit;padding:14px;border-radius:12px;border:0;margin:14px 0 8px;-webkit-user-select:text;user-select:text}
 code{display:block;word-break:break-all;background:#fff2;padding:10px;border-radius:8px;margin-top:8px;-webkit-user-select:all;user-select:all}
+:root{--v:hsl(275 35% 36%);--l:hsl(275 20% 11%);--a:hsl(275 35% 84%);--d:hsl(275 18% 17%);--m:hsl(275 12% 82%)}
+[fill="#1d1d21"]{fill:var(--d)}
+[fill="#171418"]{fill:var(--l);stroke:var(--a)}
+[stroke="#d7dbe0"]{stroke:var(--m)}
+[fill="#0003"]{fill:var(--d);fill-opacity:.55}
+rect[opacity=".25"]{fill:var(--v);opacity:.7}
+#bg::after{content:"";position:absolute;inset:0;background:var(--v);opacity:.28;transition:background 1s}
+#pp{background:var(--a);color:var(--d)}
+#vinyl,#deck [fill],#deck [stroke],#pp{transition:fill 1s,stroke 1s,background 1s}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <main>
-<svg id="deck" viewBox="0 0 1000 800" aria-label="Plattenspieler">
+<svg id="deck" viewBox="0 0 1200 800" aria-label="Plattenspieler">
 <defs>
-<linearGradient id="wood" x2="1" y2="1"><stop style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient>
-<linearGradient id="sheen" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".17"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="lc"><circle r="132"/></clipPath>
+<radialGradient id="shade"><stop offset=".86" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>
+<linearGradient id="sheen" x2="1" y2="1"><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="ph" x2="1" y2="1"><stop stop-color="#6d3bb0"/><stop offset="1" stop-color="#f08a6c"/></linearGradient>
+<clipPath id="sc"><rect x="30" y="100" width="600" height="600" rx="14"/></clipPath>
+<path id="ring" d="M0-130a130 130 0 1 1-.1 0"/>
 </defs>
-<rect width="1000" height="800" rx="44" fill="url(#wood)"/>
-<g transform="translate(420 400)">
-<circle r="362" fill="#0004"/><circle r="352" fill="#b9bdc2"/>
+<g transform="rotate(-4 330 400)">
+<rect x="42" y="118" width="600" height="600" rx="18" opacity=".25"/>
+<rect x="30" y="100" width="600" height="600" rx="14" fill="url(#ph)"/>
+<image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
+</g>
+<g transform="translate(760 400)">
+<circle cx="8" cy="18" r="390" fill="url(#shade)"/>
 <g id="plate">
-<circle id="vinyl" r="342"/>
+<circle id="vinyl" r="350" stroke="#ffffff55" stroke-width="2"/>
 <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".07"></g>
-<circle r="342" fill="url(#sheen)"/>
-<g id="spin"><circle r="132" fill="#e8a13a"/><image id="art" x="-132" y="-132" width="264" height="264" clip-path="url(#lc)" preserveAspectRatio="xMidYMid slice"/><circle cy="-112" r="5" fill="#fffa"/></g>
-<circle r="10" fill="#d9dce0" stroke="#555" stroke-width="2"/>
+<g id="spin">
+<g id="glitter"></g>
+<circle r="154" fill="#171418" stroke="#e8d8c8" stroke-width="4"/>
+<text id="title" y="-48" font-size="34" font-weight="700">Keine Platte</text>
+<text id="artist" y="68" font-size="22">Starte Spotify</text>
+<text font-size="12" opacity=".6"><textPath href="#ring" startOffset="50%">Rille, 33⅓ Umdrehungen pro Minute</textPath></text>
+</g>
+<circle r="350" fill="url(#sheen)"/>
+<circle r="13" fill="#d9dce0" stroke="#000" stroke-width="5" stroke-opacity=".35"/>
 </g>
 </g>
-<g transform="translate(870 150)">
-<circle r="62" fill="#0003"/><circle r="48" fill="#c9cdd2"/>
+<g transform="translate(1130 130)">
+<circle r="56" fill="#0003" stroke="#fff2"/>
 <g id="arm">
-<rect x="-110" y="-50" width="620" height="100" fill="transparent"/>
-<path d="M-70 0H440" stroke="#e8ebee" stroke-width="15" stroke-linecap="round"/>
-<rect x="-108" y="-28" width="56" height="56" rx="11" fill="#8d939a"/>
-<rect x="424" y="-21" width="70" height="42" rx="8" fill="#26282c" stroke="#c5c9ce" stroke-width="3"/>
+<rect x="-90" y="-45" width="590" height="90" fill="transparent"/>
+<path d="M-60 0H410" stroke="#d7dbe0" stroke-width="13" stroke-linecap="round"/>
+<path d="M-55-3H410" stroke="#fff" stroke-width="3"/>
+<rect x="-86" y="-27" width="52" height="54" rx="14" fill="#1d1d21"/>
+<path d="M398-14h40l42 6v30l-42 6h-40z" fill="#1d1d21" stroke="#ffffff55" stroke-width="2"/>
 </g>
-<circle r="21" fill="#6d737a"/>
+<circle r="22" fill="#1d1d21" stroke="#ccd" stroke-width="4"/>
 </g>
 </svg>
-<section>
-<h1 id="title">Keine Platte aufgelegt</h1>
-<p id="artist">Starte einen Song in Spotify</p>
+<section id="panel">
 <div class="bar"><div id="fill"></div></div>
 <p id="time">0:00</p>
-<div class="ctl"><button id="prev" aria-label="Zurück">⏮&#xFE0E;</button><button id="pp" aria-label="Abspielen oder pausieren">▶&#xFE0E;</button><button id="next" aria-label="Weiter">⏭&#xFE0E;</button></div>
+<button id="color">Vinyl</button><button id="prev" aria-label="Zurück">⏮&#xFE0E;</button><button id="pp" aria-label="Abspielen oder pausieren">▶&#xFE0E;</button><button id="next" aria-label="Weiter">⏭&#xFE0E;</button><button id="out">Trennen</button>
 <p id="msg"></p>
-<button id="design">Design</button><button id="color">Vinylfarbe</button><button id="out">Trennen</button>
 </section>
 </main>
 <div id="setup"><div>
@@ -96,17 +109,21 @@ const store={
  set:(k,v)=>{mem[k]=v;try{v==null?localStorage.removeItem('rille_'+k):localStorage.setItem('rille_'+k,v)}catch(e){}}
 };
 const REDIRECT=location.origin+location.pathname;
-let s={playing:false,pos:0,dur:1,at:0}, demo=false, drag=false, speed=0, rot=0, angle=92, last=0, wait=0;
+let s={playing:false,pos:0,dur:1,at:0}, demo=false, drag=false, speed=0, rot=0, angle=84, last=0, wait=0;
 const say=t=>{$('msg').textContent=$('err').textContent=t};
 const now=()=>Math.min(s.dur,s.pos+(s.playing?Date.now()-s.at:0));
 const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 const icon=()=>$('pp').textContent=s.playing?'❚❚':'▶\uFE0E';
 
 for(let r=146;r<=334;r+=6)$('grooves').insertAdjacentHTML('beforeend',`<circle r="${r}"/>`);
-const themes=['nussbaum','schiefer','porzellan','cover'], vinyls=['#0d0d0f','#7d1a29','#193a66','#9a5a10'];
-let t=+store.get('t')||0, v=+store.get('v')||0;
-function look(){document.body.dataset.t=themes[t%4];$('vinyl').setAttribute('fill',vinyls[v%4]);store.set('t',t);store.set('v',v)}
-
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let dots='';
+for(let i=0;i<520;i++){const r=Math.sqrt(rnd(160**2,343**2)),a=rnd(0,6.283);
+dots+=`<path d="M1 0L.5.87H-.5L-1 0-.5-.87H.5z" transform="translate(${r*Math.cos(a)} ${r*Math.sin(a)}) rotate(${rnd(0,60)}) scale(${rnd(1,4.2)})" fill="${i%3?'#fff':'#e6d3bd'}" opacity="${rnd(.25,.95)}"/>`}
+$('glitter').innerHTML=dots;
+const vinyls=[['var(--v)',.62,1],['#0c0c0e',.97,0],['#b8680f',.72,0],['#9c1830',.75,0]];
+let v=+store.get('v')||0;
+function look(){const [f,a,g]=vinyls[v%4];$('vinyl').style.fill=f;$('vinyl').setAttribute('fill-opacity',a);$('glitter').style.display=g?'':'none';store.set('v',v)}
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const rand=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
 async function login(){
@@ -136,11 +153,34 @@ async function api(path,method='GET'){
  if(!r.ok)throw Error('Spotify antwortet gerade nicht ('+r.status+').');
  return method==='GET'&&r.status===200?r.json():null;
 }
+function fit(id,text){const e=$(id);e.textContent=text;while(e.getComputedTextLength()>250&&text.length>3){text=text.slice(0,-1);e.textContent=text.trim()+'…'}}
+function paint(h,c){const set=(k,sat,l)=>document.documentElement.style.setProperty(k,`hsl(${h} ${sat}% ${l}%)`);set('--v',c,37);set('--l',c*.6,11);set('--a',c,84);set('--d',c*.5,17);set('--m',c*.35,82)}
+function tint(url){
+ if(!url)return paint(275,35);
+ const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>paint(275,35);
+ im.onload=()=>{
+  if(url!==s.img)return;
+  const cv=document.createElement('canvas');cv.width=cv.height=40;
+  const x=cv.getContext('2d');x.drawImage(im,0,0,40,40);
+  let d;try{d=x.getImageData(0,0,40,40).data}catch(e){return paint(275,35)}
+  const bins=Array.from({length:18},()=>[0,0,0,0]);
+  for(let k=0;k<d.length;k+=4){
+   const R=d[k]/255,G=d[k+1]/255,B=d[k+2]/255,max=Math.max(R,G,B),ch=max-Math.min(R,G,B);
+   if(ch<.12||max<.2)continue;
+   const h=((max===R?(G-B)/ch:max===G?(B-R)/ch+2:(R-G)/ch+4)*60+360)%360, rad=h*Math.PI/180, b=bins[Math.floor(h/20)%18];
+   b[0]+=ch;b[1]+=ch*Math.cos(rad);b[2]+=ch*Math.sin(rad);b[3]+=ch*ch/max;
+  }
+  const b=bins.sort((p,q)=>q[0]-p[0])[0];
+  if(b[0]<10)return paint(220,6);
+  paint(Math.round((Math.atan2(b[2],b[1])*180/Math.PI+360)%360),Math.round(Math.min(75,Math.max(35,b[3]/b[0]*90))));
+ };
+ im.src=url+'?farbe';
+}
 function show(n){
- if(n.img!==s.img){$('art').setAttribute('href',n.img);$('bg').style.backgroundImage=n.img?`url("${n.img}")`:''}
- if(n.id!==s.id)$('plate').animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'});
+ if(n.img!==s.img){tint(n.img);n.img?$('art').setAttribute('href',n.img):$('art').removeAttribute('href');$('bg').style.backgroundImage=n.img?`url("${n.img}")`:''}
+ if(n.id!==s.id)$('plate').animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease-out'});
  s={...n,at:Date.now()};
- $('title').textContent=n.name;$('artist').textContent=n.by;icon();
+ fit('title',n.name);fit('artist',n.by);icon();
 }
 async function poll(){
  if(demo||drag||document.hidden||!store.get('rt')||Date.now()<wait)return;
@@ -165,7 +205,7 @@ function frame(ts){
  speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
  rot=(rot+speed*dt)%360;
  const p=now();
- if(!drag)angle+=((s.playing?113+21*p/s.dur:92)-angle)*Math.min(1,dt*4);
+ if(!drag)angle+=((s.playing?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
  $('spin').setAttribute('transform',`rotate(${rot})`);
  $('arm').setAttribute('transform',`rotate(${angle})`);
@@ -178,25 +218,27 @@ arm.onpointerdown=e=>{drag=true;arm.setPointerCapture(e.pointerId)};
 arm.onpointermove=e=>{
  if(!drag)return;
  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('deck').getScreenCTM().inverse());
- angle=Math.max(92,Math.min(134,Math.atan2(q.y-150,q.x-870)*180/Math.PI));
+ angle=Math.max(84,Math.min(122,Math.atan2(q.y-130,q.x-1130)*180/Math.PI));
 };
 arm.onpointercancel=()=>drag=false;
 arm.onpointerup=async()=>{
  if(!drag)return;drag=false;
- if(angle<108||!s.id)return toggle(false);
- s.pos=Math.round(Math.max(0,Math.min(s.dur-3000,(angle-113)/21*s.dur)));s.at=Date.now();
+ if(angle<93||!s.id)return toggle(false);
+ s.pos=Math.round(Math.max(0,Math.min(s.dur-3000,(angle-101)/21*s.dur)));s.at=Date.now();
  await cmd('/seek?position_ms='+s.pos,'PUT');
  toggle(true);
 };
 $('plate').onclick=$('pp').onclick=()=>s.id&&toggle(!s.playing);
 $('prev').onclick=()=>demo?(s.pos=0,s.at=Date.now()):cmd('/previous','POST');
 $('next').onclick=()=>demo?(s.pos=0,s.at=Date.now()):cmd('/next','POST');
-$('design').onclick=()=>{t++;look()};
 $('color').onclick=()=>{v++;look()};
 $('out').onclick=()=>{demo=false;s.playing=false;logout()};
 $('login').onclick=login;
 $('demo').onclick=()=>{demo=true;say('');$('setup').hidden=true;show({id:'demo',name:'Demo-Platte',by:'Zieh mal am Tonarm',img:'',playing:true,pos:20000,dur:180000})};
 
+let idleT;
+const stir=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>s.playing&&document.body.classList.add('idle'),6000)};
+document.addEventListener('pointerdown',stir);stir();
 const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
