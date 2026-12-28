@@ -171,11 +171,18 @@ html.classic .sl i::after{content:"";position:absolute;left:50%;top:50%;width:14
 html.classic .sl.mid i{box-shadow:0 0 0 3px #ffd36b,0 0 34px #ffb347aa,inset 0 0 0 4px #b5382b}
 html.classic .sl.fly{position:fixed;width:300px;height:300px;z-index:6;pointer-events:none}
 html.classic .sl.fly i{left:0;top:0}
-.grabber{position:fixed;top:0;height:0;width:18px;margin-left:-9px;z-index:7;pointer-events:none;background:linear-gradient(90deg,#666,#fff 40%,#999 65%,#444)}
-.grabber::before,.grabber::after{content:"";position:absolute;bottom:-58px;width:26px;height:66px;border:9px solid #c9ccd0;border-top-width:14px;transition:transform .25s;filter:drop-shadow(0 4px 4px #0008)}
-.grabber::before{right:50%;border-right:0;border-radius:30px 0 0 14px;transform-origin:100% 0;transform:rotate(26deg)}
-.grabber::after{left:50%;border-left:0;border-radius:0 30px 14px 0;transform-origin:0 0;transform:rotate(-26deg)}
-.grabber.grip::before,.grabber.grip::after{transform:rotate(0)}
+.track,.rig,.rig div.rod,.head,.motor{pointer-events:none}
+.track{position:fixed;left:3vw;right:3vw;height:10px;z-index:6;border-radius:5px;background:linear-gradient(#fff,#8b8e93 50%,#4d5055);box-shadow:0 5px 10px #0008}
+.rig{position:fixed;top:0;width:0;z-index:7}
+.rod{position:absolute;left:-7px;width:14px;height:0;background:linear-gradient(90deg,#555,#f4f4f4 40%,#8d9096 65%,#3c3e42)}
+.motor{position:absolute;left:-32px;width:64px;height:28px;border-radius:8px;background:linear-gradient(#f1d999,#8d6428);box-shadow:0 4px 8px #0009,inset 0 1px 1px #fff}
+.head{position:absolute;left:0;width:0;height:0;transform-origin:0 0}
+.head::before{content:"";position:absolute;left:-52px;top:-4px;width:104px;height:18px;z-index:2;border-radius:7px;background:linear-gradient(#f4f4f4,#8b8e93 60%,#4d5055);box-shadow:0 3px 6px #0009}
+.jaw{position:absolute;top:8px;width:13px;height:46px;z-index:2;background:linear-gradient(90deg,#777,#eee,#666);border-radius:4px;transform-origin:50% 0;transition:rotate .22s ease-in,translate .22s ease-in}
+.jaw::after{content:"";position:absolute;bottom:0;width:20px;height:11px;border-radius:5px;background:#2a2a2a}
+.jaw.l{left:-50px;rotate:30deg}.jaw.l::after{left:2px}
+.jaw.r{left:37px;rotate:-30deg}.jaw.r::after{right:2px}
+.shut .jaw{rotate:0deg}
 </style>
 </head>
 <body>
@@ -671,21 +678,43 @@ async function library(kind){
 setTimeout(async()=>{if(!store.get('rt'))return;try{await fetchLib('albums');await fetchLib('playlists')}catch(e){}},1500);
 $('out').addEventListener('click',()=>['albums','playlists'].forEach(k=>store.set('lib_'+k,null)));
 let grabbing=false;
+function thunk(){
+ if(!ac||ac.state!=='running')return;
+ const t=ac.currentTime,n=ac.createOscillator(),g=ac.createGain();
+ n.frequency.setValueAtTime(140,t);n.frequency.exponentialRampToValueAtTime(50,t+.09);
+ g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
+ n.connect(g).connect(ac.destination);n.start(t);n.stop(t+.13);
+}
 async function grab(){
  const src=$('shelf').children[cur]?.firstChild;if(!src)return;
  grabbing=true;
- const r=src.getBoundingClientRect(), size=Math.min(r.width,r.height);
- const rec=document.createElement('div'),arm=document.createElement('div');
- rec.className='sl fly';rec.append(src.cloneNode(true));rec.firstChild.style.transform='none';
- rec.style.cssText=`left:${r.left+r.width/2-150}px;top:${r.top+r.height/2-150}px;transform:scale(${size/300})`;
- arm.className='grabber';arm.style.left=r.left+r.width/2+'px';
- $('lib').append(rec,arm);src.style.visibility='hidden';
- const reach=r.top+34, go=(el,frames,ms)=>el.animate(frames,{duration:ms,easing:'cubic-bezier(.5,0,.25,1)',fill:'forwards'}).finished.catch(()=>{});
- await go(arm,[{height:'0px'},{height:reach+'px'}],650);
- arm.classList.add('grip');await wait_(280);
- const up=-(r.bottom+80);
- await Promise.all([go(arm,[{height:reach+'px'},{height:'0px'}],850),go(rec,[{translate:'0 0'},{translate:`0 ${up}px`}],850)]);
- setTimeout(()=>{rec.remove();arm.remove();src.style.visibility='';grabbing=false},500);
+ const r=src.getBoundingClientRect(), cx=r.left+r.width/2, size=r.width;
+ const rail=Math.max(8,$('shelf').getBoundingClientRect().top+6), grip=r.top-16;
+ const el=(cls,parent)=>{const d=document.createElement('div');d.className=cls;parent.append(d);return d};
+ const rig=el('rig',$('lib')), track=el('track',$('lib')), rod=el('rod',rig), rec=el('sl fly',rig), head=el('head',rig);
+ track.style.top=rail-8+'px';rig.style.left=cx+'px';rod.style.top=rail+'px';head.style.top=rail+'px';
+ el('motor',rig).style.top=rail-16+'px';el('jaw l',head);el('jaw r',head);
+ rec.append(src.cloneNode(true));rec.firstChild.style.transform='none';
+ rec.style.cssText=`z-index:1;position:absolute;left:-150px;top:${r.top+r.height/2-150}px;transform:scale(${size/300})`;
+ const go=(n,frames,ms,ease='cubic-bezier(.45,0,.2,1)')=>n.animate(frames,{duration:ms,easing:ease,fill:'forwards'}).finished.catch(()=>{});
+ const drop=grip-rail;
+ $('lib').style.pointerEvents='none';
+ try{
+  await go(rig,[{translate:`${-cx-160}px 0`},{translate:'0px 0'}],550);
+  src.style.visibility='hidden';
+  await Promise.all([go(rod,[{height:'0px'},{height:drop+'px'}],500),go(head,[{translate:'0 0'},{translate:`0 ${drop}px`}],500)]);
+  head.classList.add('shut');await wait_(230);thunk();
+  head.style.top=grip+'px';head.getAnimations().forEach(a=>a.cancel());
+  rec.style.top=r.top+r.height/2-150-grip+'px';head.prepend(rec);
+  await Promise.all([
+   go(rod,[{height:drop+'px'},{height:'0px'}],800),
+   go(head,[{translate:'0 0'},{translate:`0 ${-drop}px`}],800),
+   go(head,[{rotate:'0deg'},{rotate:'-3deg'},{rotate:'2deg'},{rotate:'-1deg'},{rotate:'0deg'}],800,'linear')
+  ]);
+  await go(rig,[{translate:'0px 0',opacity:1},{translate:`${innerWidth-cx+size}px 0`,opacity:.6}],500,'cubic-bezier(.6,0,.9,.5)');
+ }finally{
+  setTimeout(()=>{rig.remove();track.remove();src.style.visibility='';$('lib').style.pointerEvents='';grabbing=false},450);
+ }
 }
 const start=body=>api('/play','PUT',JSON.stringify(body));
 async function put(mix){
