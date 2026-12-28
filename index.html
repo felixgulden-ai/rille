@@ -190,6 +190,9 @@ html.classic .sl.fly i{left:0;top:0}
 .booth .motor{top:0}
 html.classic .sl.taken,html.classic .sl.taken i,html.classic .sl.taken i::before,html.classic .sl.taken i::after{opacity:0!important;visibility:hidden!important;animation:none!important}
 :root{--c1:#ff4d8d;--c2:#ffb23d;--c3:#4dd8ff}
+#juke{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 40%,#c4241c,#5c0a0a);animation:in .4s ease-out;overflow:hidden}
+#juke svg{width:100%;height:100%;overflow:visible}
+#juke text{text-anchor:middle}
 </style>
 </head>
 <body>
@@ -699,36 +702,45 @@ function thunk(){
  n.connect(g).connect(ac.destination);n.start(t);n.stop(t+.13);
 }
 async function grab(){
- const sh=$('shelf'), item=sh.children[cur];if(!item)return;
- grabbing=true;$('lib').style.pointerEvents='none';
- sh.style.overflowX='hidden';sh.style.scrollSnapType='none';
- sh.scrollLeft=item.offsetLeft-sh.offsetLeft+55-sh.clientWidth/2;flow();await wait_(150);
- const src=item.firstChild, s0=sh.getBoundingClientRect(), r=src.getBoundingClientRect();
- const bx=s0.left+6, by=s0.top+6, bw=s0.width-12, size=r.width;
- const cx=r.left+size/2-bx, top=r.top-by, rail=10, drop=Math.max(0,top-16-rail);
- const el=(cls,parent)=>{const d=document.createElement('div');d.className=cls;parent.append(d);return d};
- const booth=el('booth',$('lib'));booth.style.cssText=`left:${bx}px;top:${by}px;width:${bw}px;height:${s0.height-12}px`;
- el('track',booth);
- const rig=el('rig',booth), rod=el('rod',rig), head=el('head',rig);
- rig.style.left=cx+'px';rod.style.top=head.style.top=rail+'px';
- el('motor',rig);el('jaw l',head);el('jaw r',head);
- const rec=el('sl fly',head);rec.append(src.cloneNode(true));rec.firstChild.style.transform='none';
- /* the record sits inside the head, offset so that it covers the original once the arm is down */
- rec.style.cssText=`visibility:hidden;position:absolute;z-index:1;left:-150px;top:${top+r.height/2-150-rail-drop}px;transform:scale(${size/300})`;
- const go=(n,frames,ms,ease='cubic-bezier(.45,0,.2,1)')=>n.animate(frames,{duration:ms,easing:ease,fill:'forwards'}).finished.catch(()=>{});
- const y=a=>({translate:`0px ${a}px`}), x=a=>({translate:`${a}px 0px`}), h=a=>({height:a+'px'});
- try{
-  await go(rig,[x(-cx-70),x(0)],650);
-  await Promise.all([go(rod,[h(0),h(drop)],550),go(head,[y(0),y(drop)],550)]);
-  head.classList.add('shut');await wait_(240);
-  rec.style.visibility='visible';item.classList.add('taken');thunk();
-  await wait_(120);
-  await Promise.all([go(rod,[h(drop),h(0)],750),go(head,[y(drop),y(0)],750)]);
-  await go(rig,[x(0),x(Math.max(0,bw-cx-size/2-6))],850);
-  await wait_(120);
- }finally{
-  setTimeout(()=>{booth.remove();item.classList.remove('taken');sh.style.overflowX=sh.style.scrollSnapType='';$('lib').style.pointerEvents='';grabbing=false},1600);
- }
+ const it=list[cur];if(!it)return;
+ grabbing=true;
+ const box=document.createElement('div');box.id='juke';
+ const notes=[[150,190,90],[800,150,110],[880,330,70],[260,80,60],[90,420,64]].map(([x,y,z],i)=>`<text x="${x}" y="${y}" font-size="${z}" style="fill:#f4c531">${i%2?'♫':'♪'}</text>`).join('');
+ const arcs=[230,300,370,440,510,580].map(r=>`<circle cx="500" cy="620" r="${r}" fill="none" stroke="#d9d2c8" stroke-opacity=".35" stroke-width="22"/>`).join('');
+ box.innerHTML=`<svg viewBox="0 0 1000 1000"><defs><linearGradient id="jm" x2="1"><stop stop-color="#666"/><stop offset=".4" stop-color="#eee"/><stop offset="1" stop-color="#555"/></linearGradient><linearGradient id="jw" y2="1"><stop stop-color="#b8642a"/><stop offset="1" stop-color="#6e3210"/></linearGradient><clipPath id="jc"><circle r="92"/></clipPath></defs>
+ ${arcs}${notes}<g id="drum"></g>
+ <path d="M-600 640H340Q500 560 660 640H1600V1600H-600Z" fill="url(#jw)"/>
+ <path d="M430 660v-90h140v90h-34v-50h-72v50z" fill="url(#jm)"/><circle cx="590" cy="600" r="34" fill="#222" stroke="#555" stroke-width="14" stroke-dasharray="9 7"/>
+ <ellipse cx="500" cy="738" rx="254" ry="106" fill="#0007"/><ellipse cx="500" cy="720" rx="250" ry="104" fill="#1b1b1b" stroke="url(#jm)" stroke-width="10"/><ellipse cx="500" cy="720" rx="34" ry="14" fill="#c9251c"/>
+ <g id="rec"><circle r="230" fill="#0c0c0c" stroke="#777" stroke-width="5"/>${[205,180,155,130].map(r=>`<circle r="${r}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>`).join('')}<g id="jsp"><circle r="96" fill="#c9251c"/>${it.img?`<image x="-92" y="-92" width="184" height="184" href="${it.img}" clip-path="url(#jc)"/>`:''}<circle cy="-70" r="7" fill="#fff"/></g><circle r="14" fill="#ddd"/></g>
+ <path id="yoke" fill="none" stroke="url(#jm)" stroke-width="20" stroke-linecap="round"/>
+ <g transform="translate(815 635)"><g id="ja"><path d="M0 0V110L-14 190" fill="none" stroke="url(#jm)" stroke-width="24" stroke-linejoin="round"/><rect x="-34" y="180" width="38" height="40" rx="6" fill="#eee"/></g><circle r="30" fill="url(#jm)"/></g>
+ <text x="500" y="950" font-size="40" style="fill:#ffe7ae;font:italic 40px Georgia,serif"></text></svg>`;
+ document.body.append(box);
+ const q=s=>box.querySelector(s), drum=q('#drum'), rec=q('#rec'), yoke=q('#yoke'), ja=q('#ja'), spin=q('#jsp');
+ q('svg>text:last-child').textContent=it.name.slice(0,34);
+ const ease=p=>{p=Math.max(0,Math.min(1,p));return p<.5?4*p*p*p:1-(2-2*p)**3/2};
+ const slots=[];for(let k=-40;k<=40;k++){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<ellipse cy="-240" rx="11" ry="150" fill="#0b0b0b" stroke="#8a8a8a" stroke-width="2"/><rect x="-7" y="-170" width="14" height="52" rx="5" fill="#eee"/><text y="-132" font-size="11" style="fill:#111">${100+cur+k}</text>`;slots.push([k,g])}
+ slots.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).forEach(([,g])=>drum.append(g));
+ let clunk=0;
+ await new Promise(done=>{
+  const t0=performance.now();
+  const step=now=>{
+   const t=now-t0, turn=(1-ease(t/1100))*-95, lift=ease((t-1150)/550), flat=ease((t-1700)/1000), arm=ease((t-2750)/550);
+   for(const [k,g] of slots){const a=k*5+turn;g.setAttribute('transform',`translate(500 620) rotate(${a})`);g.style.display=Math.abs(a)>92||(k===0&&t>1100)?'none':''}
+   const cx=500, cy=380-90*lift+(712-290)*flat, sx=(11+(225-11)*flat)/230, sy=(150-57*flat)/230;
+   rec.style.display=t>1100?'':'none';
+   rec.setAttribute('transform',`translate(${cx} ${cy}) scale(${sx} ${sy})`);
+   const by=cy+230*sy;
+   yoke.setAttribute('d',t>1100&&flat<.97?`M500 620L${cx} ${by}M${cx-30} ${by-26}Q${cx} ${by+22} ${cx+30} ${by-26}`:'');
+   ja.setAttribute('transform',`rotate(${48*arm})`);
+   spin.setAttribute('transform',`rotate(${Math.max(0,t-2750)*.2})`);
+   if((!clunk&&t>1150)||(clunk===1&&t>2700)){clunk++;thunk()}
+   t<3700?requestAnimationFrame(step):done();
+  };
+  requestAnimationFrame(step);
+ });
+ setTimeout(()=>{box.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'});setTimeout(()=>{box.remove();grabbing=false},460)},700);
 }
 const start=body=>api('/play','PUT',JSON.stringify(body));
 async function put(mix){
