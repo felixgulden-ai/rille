@@ -129,6 +129,9 @@ main::before{background:linear-gradient(var(--l) 0,transparent 16%,transparent 5
 .mix input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
 .mix .hue{background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
 .mix .lum{background:linear-gradient(90deg,#000,var(--own),#eee)}
+#lib{background:linear-gradient(var(--l) 40px,var(--v) 30%,var(--l) 85%)!important}
+#card{background:linear-gradient(var(--l) 24px,#0004 130px)!important}
+#setup{background:linear-gradient(var(--l) 24px,#000c 130px)!important}
 </style>
 </head>
 <body>
@@ -179,7 +182,7 @@ main::before{background:linear-gradient(var(--l) 0,transparent 16%,transparent 5
 <section id="panel"><div class="bar"><div id="fill"></div></div><p id="time"></p>
 <nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
 </main>
-<div id="lib" hidden><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><p id="libmsg"></p><div id="shelf"></div><footer><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="add">Playlist per Link</button></div></footer></div>
+<div id="lib" hidden><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><p id="libmsg"></p><div id="shelf"></div><footer><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="shuf">Shuffle</button><button id="add">Playlist per Link</button></div></footer></div>
 <div id="card" hidden><div><header><b id="ct"></b><button id="cx">Fertig</button></header><input id="q" type="search" placeholder="Song oder Album" autocorrect="off"><div id="rows"></div></div></div>
 <div id="wind"></div>
 <div id="setup"><div>
@@ -502,6 +505,7 @@ function flow(){
   const off=(el.offsetLeft-sh.offsetLeft+55-mid)/110,a=Math.abs(off),k=Math.max(-1,Math.min(1,off));
   el.firstChild.style.transform=`perspective(900px) translateX(${k*75}px) rotateY(${-k*64}deg) scale(${1.08-Math.min(1,a)*.2})`;
   el.style.zIndex=100-Math.round(a);
+  if(a<8&&list[i]?.img&&!el.firstChild.style.backgroundImage)el.firstChild.style.backgroundImage=`url("${list[i].img}")`;
   if(a<best){best=a;cur=i}
  });
  $('capn').textContent=list[cur]?.name||'';$('caps').textContent=list[cur]?.sub||'';
@@ -510,41 +514,60 @@ function draw(){
  const sh=$('shelf');sh.textContent='';
  list.forEach((it,i)=>{
   const el=document.createElement('div'),c=document.createElement('i');el.className='sl';
-  if(it.img)c.style.backgroundImage=`url("${it.img}")`;else{c.style.background='linear-gradient(135deg,#4a25c9,#9fd8cf)';c.textContent=it.liked?'♥':'♪'}
+  if(!it.img){c.style.background='linear-gradient(135deg,#4a25c9,#9fd8cf)';c.textContent=it.liked?'♥':'♪'}
   c.onclick=()=>i===cur?put():el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   el.append(c);sh.append(el);
  });
  sh.scrollLeft=0;flow();
 }
-async function library(kind){
- tab=kind;list=[];draw();
- document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('sel',b.dataset.k===kind));
- $('add').hidden=kind!=='playlists';
- if(demo)return $('libmsg').textContent='Verbinde zuerst Spotify.';
- $('libmsg').textContent='Lädt …';
- try{
+const pending={}, pages={};
+const cached=k=>{try{return JSON.parse(store.get('lib_'+k))}catch(e){return null}};
+function fetchLib(kind,onPage){
+ pages[kind]=onPage;
+ return pending[kind]||(pending[kind]=(async()=>{
   const found=kind==='playlists'?[{name:'Lieblingssongs',sub:'Deine gespeicherten Songs',liked:true},...links()]:[];
   let url=API+'/'+kind+'?limit=50';
   for(let page=0;url&&page<6;page++){
    const j=await get(url);
    for(const x of j.items){
     const it=x&&(x.album||x);
-    if(it&&!found.some(f=>f.uri===it.uri))found.push({name:it.name,uri:it.uri,img:it.images?.[0]?.url,sub:it.artists?it.artists.map(a=>a.name).join(', '):it.owner?.display_name||''});
+    if(it&&!found.some(f=>f.uri===it.uri))found.push({name:it.name,uri:it.uri,img:(it.images?.[1]||it.images?.[0])?.url,n:it.total_tracks||it.items?.total||it.tracks?.total||0,sub:it.artists?it.artists.map(a=>a.name).join(', '):it.owner?.display_name||''});
    }
-   url=j.next;
+   url=j.next;pages[kind]?.(found.slice());
   }
-  if(tab!==kind)return;
-  list=found;draw();$('libmsg').textContent=list.length?'':'Noch nichts gespeichert.';
- }catch(e){$('libmsg').textContent=e.message}
+  store.set('lib_'+kind,JSON.stringify(found));return found;
+ })().finally(()=>delete pending[kind]));
 }
+function showList(items){
+ if(JSON.stringify(items)===JSON.stringify(list))return;
+ const x=$('shelf').scrollLeft;list=items;draw();$('shelf').scrollLeft=x;flow();$('libmsg').textContent='';
+}
+async function library(kind){
+ tab=kind;pages[kind]=null;list=[];draw();
+ document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('sel',b.dataset.k===kind));
+ $('add').hidden=kind!=='playlists';
+ if(demo)return $('libmsg').textContent='Verbinde zuerst Spotify.';
+ const old=cached(kind);
+ if(old)showList(old);else $('libmsg').textContent='Lädt …';
+ try{
+  const all=await fetchLib(kind,old?null:p=>{if(tab===kind)showList(p)});
+  if(tab!==kind)return;
+  showList(all);$('libmsg').textContent=list.length?'':'Noch nichts gespeichert.';
+ }catch(e){if(!old)$('libmsg').textContent=e.message}
+}
+setTimeout(async()=>{if(!store.get('rt'))return;try{await fetchLib('albums');await fetchLib('playlists')}catch(e){}},1500);
+$('out').addEventListener('click',()=>['albums','playlists'].forEach(k=>store.set('lib_'+k,null)));
 const start=body=>api('/play','PUT',JSON.stringify(body));
-async function put(){
+async function put(mix){
+ mix=mix===true;
  const it=list[cur];if(!it)return;
  try{
+  try{await api('/shuffle?state='+mix,'PUT')}catch(e){}
   if(it.liked){
    try{await start({context_uri:'spotify:user:'+(await get(API)).id+':collection'})}
    catch(e){await start({uris:(await get(API+'/tracks?limit=50')).items.map(x=>(x.track||x.item).uri)})}
-  }else await start({context_uri:it.uri});
+  }else await start(mix&&it.n?{context_uri:it.uri,offset:{position:Math.floor(Math.random()*it.n)}}:{context_uri:it.uri});
+  if(mix)await api('/shuffle?state=true','PUT');
   $('lib').hidden=true;setTimeout(poll,700);
  }catch(e){$('libmsg').textContent=e.message}
 }
@@ -556,7 +579,7 @@ $('add').onclick=async()=>{
  store.set('links',JSON.stringify([...links().filter(l=>l.uri!==it.uri),it]));library('playlists');
 };
 $('shelf').onscroll=()=>requestAnimationFrame(flow);
-$('go').onclick=put;
+$('go').onclick=()=>put();$('shuf').onclick=()=>put(true);
 $('libbtn').onclick=()=>{$('lib').hidden=false;library('albums')};
 $('close').onclick=()=>$('lib').hidden=true;
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>library(b.dataset.k));
@@ -588,7 +611,10 @@ $('queue').onclick=async()=>{
  const my=card('Als Nächstes');if(!my)return;
  try{
   const j=await get(API+'/player/queue');if(my!==job)return;
-  j.queue.slice(0,20).forEach(x=>row(x.name,by(x),x.album?.images?.at(-1)?.url));
+  j.queue.slice(0,20).forEach((x,i)=>row(x.name,by(x),x.album?.images?.at(-1)?.url,async()=>{
+   const box=$('rows');box.style.pointerEvents='none';note('Springe zum Song …');
+   try{for(let k=0;k<=i;k++){await api('/next','POST');await wait_(300)}}finally{box.style.pointerEvents=''}
+  }));
   if(!j.queue.length)note('Die Warteschlange ist leer.');
  }catch(e){note(e.message)}
 };
