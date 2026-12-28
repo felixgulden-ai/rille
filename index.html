@@ -400,7 +400,9 @@ function tint(url){
 }
 let armAt=0, turn=0, swapping=false, flick=0, drawn=0;
 const wait_=ms=>new Promise(r=>setTimeout(r,ms));
+let shown={};
 function paintSong(){
+ shown={img:s.img,al:s.al};
  const u=s.img;setTimeout(()=>tint(u),500);
  u?$('art').setAttribute('href',u):$('art').removeAttribute('href');
  if(!u)$('bg').style.backgroundImage='';
@@ -408,6 +410,22 @@ function paintSong(){
  fit('title',s.name);fit('artist',s.by);
 }
 let upcoming=null, history_=[], skipId=null, skipUntil=0;
+/* same cover: turn the record over, the sleeve stays where it is */
+async function flip(me){
+ const p=$('plate');
+ [$('sleeve'),p].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition=el.style.transform=el.style.opacity=''});
+ const a=$('vinyl').getBoundingClientRect(), b=p.getBoundingClientRect();
+ p.style.transformOrigin=`${a.left+a.width/2-b.left}px ${a.top+a.height/2-b.top}px`;
+ const f=(deg,size)=>({transform:`perspective(1600px) rotateY(${deg}deg) scale(${size})`});
+ await wait_(160);if(me!==turn)return;
+ await p.animate([f(0,1),f(90,1.07)],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
+ if(me!==turn)return;
+ paintSong();speed=0;
+ p.getAnimations().forEach(x=>x.cancel());
+ p.animate([f(-90,1.07),f(0,1)],{duration:430,easing:'cubic-bezier(.15,.7,.25,1)'});
+ await wait_(430);
+ if(me===turn){swapping=false;p.style.transformOrigin=''}
+}
 async function swap(){
  const me=++turn, d=flick||-1;flick=0;
  const im=new Image();im.src=s.img||'';
@@ -415,6 +433,8 @@ async function swap(){
  if(me!==turn)return;
  swapping=true;
  document.querySelectorAll('.ghost').forEach(g=>g.remove());
+ $('plate').style.transformOrigin='';
+ if((shown.img&&s.img===shown.img)||(shown.al&&s.al===shown.al))return flip(me);
  const move={duration:430,easing:'cubic-bezier(.25,.8,.25,1)'};
  const els=[$('sleeve'),$('plate')], olds=els.map(el=>{
   const g=el.cloneNode(true),from=el.style.transform||'translate3d(0px,0,0)';
