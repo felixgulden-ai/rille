@@ -164,6 +164,23 @@ html.classic .sl.pick i::after{left:38px;animation:single 1.8s linear infinite}
 @keyframes single{to{transform:rotate(360deg)}}
 html.classic .sl.pick i::after{background-image:conic-gradient(#fff3,transparent 20%,transparent 50%,#fff3 60%,transparent 75%),radial-gradient(circle,#eee 0 3%,#b5382b 4% 30%,#111 31% 46%,#333 48%,#111 50%)}
 html.classic #go{background:linear-gradient(#c9382a,#7c150e)!important;color:#fff!important}
+#marquee{display:none}
+#lib{isolation:isolate}
+#lib::before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--cover,none) center/cover;filter:blur(55px) saturate(1.4);opacity:.45;pointer-events:none}
+#cnt{display:block;opacity:.55;font-size:12px;letter-spacing:.06em;margin-bottom:4px;min-height:16px}
+footer b{font-size:30px;letter-spacing:-.01em;padding:0 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#go,#shuf{height:50px!important;padding:0 28px}
+.sl i{border-radius:6px;box-shadow:0 30px 50px #000a,inset 0 0 0 1px #fff3}
+.sl i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,#ffffff30,transparent 38%,transparent 70%,#0004);pointer-events:none}
+.sl i::after{content:"";position:absolute;left:12px;width:276px;top:0;height:0;pointer-events:none;background:radial-gradient(circle at 50% 138px,#d9d9d9 0 3px,#111 4px 96px,#2b2b2b 98px,#0d0d0d 100px 116px,#262626 118px,#0b0b0b 120px 137px,transparent 138px);transition:top .45s cubic-bezier(.2,1.3,.4,1),height .45s cubic-bezier(.2,1.3,.4,1)}
+.sl.mid i::after{top:-58px;height:58px}
+html.classic .sl i::before{display:none}
+html.classic #marquee{display:block;align-self:center;margin:12px 0 0;padding:6px 40px;font:700 30px Georgia,serif;letter-spacing:.22em;color:#fff3c4;text-shadow:0 0 8px #ffb347,0 0 22px #ff5a36;background:#6d130e;border-radius:16px;border:6px dotted #ffe08a;animation:bulbs 1.2s steps(2,jump-none) infinite}
+@keyframes bulbs{to{border-color:#fff8;box-shadow:0 0 18px #ffb34788}}
+html.classic #lib::before{display:none}
+html.classic #cnt{color:#f1d999;opacity:.9}
+html.classic .sl{box-shadow:0 4px 0 #0006,inset 0 0 0 3px #fff6;transition:transform .15s}
+html.classic .sl:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -246,7 +263,7 @@ html.classic #go{background:linear-gradient(#c9382a,#7c150e)!important;color:#ff
 <section id="panel"><div class="bar"><div id="fill"></div></div><p id="time"></p>
 <nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="mode" aria-label="Classic-Modus"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0116 0v10H4zm3 1h10a5 5 0 00-10 0zm0 3v3h10v-3z" fill-rule="evenodd"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
 </main>
-<div id="lib" hidden><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><p id="libmsg"></p><div id="shelf"></div><footer><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="shuf">Shuffle</button><button id="add">Playlist per Link</button></div></footer></div>
+<div id="lib" hidden><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><h2 id="marquee">JUKEBOX</h2><p id="libmsg"></p><div id="shelf"></div><footer><small id="cnt"></small><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="shuf">Shuffle</button><button id="add">Playlist per Link</button></div></footer></div>
 <div id="card" hidden><div><header><b id="ct"></b><button id="cx">Fertig</button></header><input id="q" type="search" placeholder="Song oder Album" autocorrect="off"><div id="rows"></div></div></div>
 <div id="wind"></div>
 <div id="setup"><div>
@@ -592,7 +609,7 @@ const get=async url=>{
 const API='https://api.spotify.com/v1/me';
 const links=()=>{try{return JSON.parse(store.get('links'))||[]}catch(e){return []}};
 function flow(){
- if(classic){[...$('shelf').children].forEach((el,i)=>el.classList.toggle('pick',i===cur));$('capn').textContent=list[cur]?.name||'';$('caps').textContent=list[cur]?.sub||'';return}
+ if(classic){[...$('shelf').children].forEach((el,i)=>el.classList.toggle('pick',i===cur));$('capn').textContent=list[cur]?.name||'';$('caps').textContent=list[cur]?.sub||'';ambient();return}
  const sh=$('shelf'),mid=sh.scrollLeft+sh.clientWidth/2;let best=1e9;
  [...sh.children].forEach((el,i)=>{
   const off=(el.offsetLeft-sh.offsetLeft+55-mid)/110,a=Math.abs(off),k=Math.max(-1,Math.min(1,off));
@@ -602,6 +619,13 @@ function flow(){
   if(a<best){best=a;cur=i}
  });
  $('capn').textContent=list[cur]?.name||'';$('caps').textContent=list[cur]?.sub||'';
+ [...sh.children].forEach((el,i)=>el.classList.toggle('mid',i===cur));ambient();
+}
+let ambT,ambU;
+function ambient(){
+ $('cnt').textContent=list.length?(cur+1)+' von '+list.length:'';
+ const u=list[cur]?.img||'';if(u===ambU)return;ambU=u;
+ clearTimeout(ambT);ambT=setTimeout(()=>$('lib').style.setProperty('--cover',u?`url("${u}")`:'none'),180);
 }
 function draw(){
  const sh=$('shelf');sh.textContent='';
