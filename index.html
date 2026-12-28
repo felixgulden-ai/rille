@@ -141,13 +141,31 @@ main::before{background:linear-gradient(var(--l) 0,transparent 16%,transparent 5
 <radialGradient id="shade"><stop offset=".86" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>
 <linearGradient id="sheen" x2="1" y2="1"><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="ph" x2="1" y2="1"><stop stop-color="#6d3bb0"/><stop offset="1" stop-color="#f08a6c"/></linearGradient>
-<clipPath id="sc"><rect x="30" y="100" width="600" height="600" rx="14"/></clipPath>
+<clipPath id="sc"><rect x="30" y="100" width="600" height="600" rx="5"/></clipPath>
 <path id="ring" d="M0-130a130 130 0 1 1-.1 0"/>
 <clipPath id="kc"><circle r="349"/></clipPath></defs><g id="pos">
 <g><g transform="rotate(-4 330 400)">
-<rect x="42" y="118" width="600" height="600" rx="18" opacity=".25"/>
-<rect x="30" y="100" width="600" height="600" rx="14" fill="url(#ph)"/>
+<g fill="#000" opacity=".11"><rect x="38" y="114" width="616" height="616" rx="16"/><rect x="44" y="122" width="612" height="610" rx="22"/><rect x="50" y="130" width="610" height="608" rx="30"/></g>
+<g style="fill:var(--v)"><path d="M629 104l13 11v597l-13-13z"/><path d="M34 699h595l13 13H47z"/></g>
+<path d="M629 104l13 11v597l-13-13z" fill="#000" opacity=".3"/><path d="M34 699h595l13 13H47z" fill="#000" opacity=".55"/>
+<rect x="30" y="100" width="600" height="600" rx="5" fill="url(#ph)"/>
 <image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
+<defs>
+<linearGradient id="gloss" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".03"/><stop offset=".48" stop-color="#fff" stop-opacity=".13"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<linearGradient id="fold"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<pattern id="gp" width="160" height="160" patternUnits="userSpaceOnUse"><image id="grain" width="160" height="160"/></pattern>
+</defs>
+<g style="pointer-events:none">
+<rect x="30" y="100" width="600" height="600" rx="5" fill="url(#gp)" opacity=".13"/>
+<circle cx="330" cy="400" r="268" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="5"/>
+<circle cx="332" cy="402" r="263" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="3"/>
+<rect x="30" y="100" width="600" height="600" rx="5" fill="url(#gloss)"/>
+<rect x="30" y="100" width="24" height="600" fill="url(#fold)"/>
+<rect x="613" y="103" width="14" height="594" fill="#000" opacity=".16"/>
+<path d="M612 104v592" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+<path d="M32 698V102H628" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+<path d="M628 102V698H32" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+</g>
 </g>
 </g>
 </g></svg></div><div id="plate"><svg viewBox="0 0 1200 840"><g transform="translate(760 400)">
@@ -699,6 +717,9 @@ $('lib').addEventListener('touchend',e=>{
  const t=e.changedTouches[0],dy=t.clientY-ly;ly=null;
  if(dy>100&&dy>Math.abs(t.clientX-lx)*1.5)$('lib').hidden=true;
 },{passive:true});
+{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
+for(let i=0;i<9000;i++){x.fillStyle=Math.random()<.5?'#fff':'#000';x.globalAlpha=Math.random()*.6;x.fillRect(Math.random()*160,Math.random()*160,1.2,1.2)}
+$('grain').setAttribute('href',c.toDataURL());}
 const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
