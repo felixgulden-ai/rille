@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Rille">
 <link rel="apple-touch-icon" id="icon">
 <title>Rille</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden}
@@ -202,6 +202,16 @@ html.classic #cnt{color:#8c2318!important;margin:0}
 #fold .back i{width:62%;aspect-ratio:1;background:center/cover;border-radius:4px;box-shadow:0 10px 30px #000a}
 #fold .back b{font-size:20px}#fold .back span{opacity:.65}
 #fold .shutfold{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));background:#fff3}
+#fold .page,#fold .back{color:#fff;font-family:Oswald,'Bricolage Grotesque',sans-serif;background:var(--grain),linear-gradient(125deg,#ffffff24,transparent 35% 70%,#0005),radial-gradient(circle,transparent 0 44%,#ffffff12 44.6%,transparent 45.4%),color-mix(in srgb,var(--v) 68%,#000);box-shadow:inset 0 0 0 1px #ffffff55,0 30px 60px #000a}
+#fold .page{background:var(--grain),linear-gradient(90deg,#0007,#fff3 2.5%,#0003 4.5%,transparent 10%),linear-gradient(125deg,#ffffff1c,transparent 40% 70%,#0005),color-mix(in srgb,var(--v) 68%,#000);padding:22px 22px 14px}
+#fold h3{font-weight:600;font-size:14px;letter-spacing:.32em;border-bottom:1px solid #fff7}
+#fold .list{font-size:16px;letter-spacing:.02em}
+#fold .list button{border-bottom:1px solid #ffffff22;text-transform:uppercase;font-size:15px}
+#fold .list small{opacity:.55;font-variant-numeric:tabular-nums}
+#fold .list .now{color:var(--a);font-weight:600;background:#ffffff14;box-shadow:inset 3px 0 var(--a)}
+#fold .back b{font:600 24px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#fold .back span{font-size:14px;letter-spacing:.24em;text-transform:uppercase}
+#fold .front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain),linear-gradient(90deg,#0007,#fff5 2%,#0004 3.5%,transparent 6%),linear-gradient(125deg,#ffffff38,transparent 35% 70%,#0004),radial-gradient(circle,transparent 0 44%,#ffffff1c 44.6%,transparent 45.4%);box-shadow:inset 0 0 0 1px #fff6}
 </style>
 </head>
 <body>
@@ -735,8 +745,8 @@ async function put(mix){
   if(it.liked){
    try{await start({context_uri:'spotify:user:'+(await get(API)).id+':collection'})}
    catch(e){await start({uris:(await get(API+'/tracks?limit=50')).items.map(x=>(x.track||x.item).uri)})}
-  }else await start(mix&&it.n?{context_uri:it.uri,offset:{position:Math.floor(Math.random()*it.n)}}:{context_uri:it.uri});
-  if(mix)await api('/shuffle?state=true','PUT');
+  }else await start({context_uri:it.uri,offset:{position:mix&&it.n?Math.floor(Math.random()*it.n):0},position_ms:0});
+  for(const pause of [300,900]){await wait_(pause);try{await api('/shuffle?state='+mix,'PUT')}catch(e){}}
   $('lib').hidden=true;setTimeout(poll,700);
  }catch(e){$('libmsg').textContent=e.message}
 }
@@ -777,6 +787,7 @@ async function tracks(){
  book.style.cssText=`left:${left}px;top:${top}px;width:${P}px;height:${P}px`;
  if(song.img)q('.front').style.backgroundImage=q('.back i').style.backgroundImage=`url("${song.img}")`;
  q('.back b').textContent=song.name;q('.back span').textContent=song.by;
+ box.style.setProperty('--grain',`url(${$('grain').getAttribute('href')})`);
  document.body.append(box);$('sleeve').style.visibility='hidden';
  const from=`translate(${art.left+art.width/2-innerWidth/2}px,${art.top+art.height/2-innerHeight/2}px) scale(${art.width*.94/P}) rotate(-4deg)`;
  const opt={duration:420,easing:'cubic-bezier(.3,.8,.25,1)',fill:'both'}, swing={duration:780,delay:300,easing:'cubic-bezier(.45,.05,.2,1)',fill:'both'};
@@ -799,7 +810,7 @@ async function tracks(){
   list.textContent='';
   j.items.forEach((x,i)=>{
    const b=document.createElement('button'),n=document.createElement('small'),t=document.createElement('span'),d=document.createElement('small');
-   n.textContent=x.id===song.id?'▶':i+1;t.textContent=x.name;d.textContent=fmt(x.duration_ms);b.append(n,t,d);
+   n.textContent=String(i+1).padStart(2,'0');t.textContent=x.name;d.textContent=fmt(x.duration_ms);b.append(n,t,d);
    if(x.id===song.id)b.className='now';
    b.onclick=async()=>{try{await start({context_uri:song.al,offset:{uri:x.uri}});shut();setTimeout(poll,500)}catch(e){list.textContent=e.message}};
    list.append(b);
@@ -824,7 +835,7 @@ $('q').oninput=()=>{clearTimeout(typing);typing=setTimeout(async()=>{
  try{
   const j=await get('https://api.spotify.com/v1/search?type=track,album&limit=8&q='+encodeURIComponent(q));
   if(my!==job)return;note('');
-  j.tracks.items.forEach(x=>row(x.name,'Song, '+by(x),x.album.images.at(-1)?.url,()=>start({uris:[x.uri]})));
+  j.tracks.items.forEach(x=>row(x.name,'Song, '+by(x),x.album.images.at(-1)?.url,()=>start({context_uri:x.album.uri,offset:{uri:x.uri}})));
   j.albums.items.forEach(x=>row(x.name,'Album, '+by(x),x.images.at(-1)?.url,()=>start({context_uri:x.uri})));
   if(!$('rows').children.length)note('Nichts gefunden.');
  }catch(e){note(e.message)}
