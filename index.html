@@ -185,6 +185,23 @@ html.classic .sl::after{content:attr(data-code);position:absolute;left:50%;botto
 html.classic footer{align-self:center;width:min(600px,100%);padding:8px 12px 12px;border-radius:14px;color:#2b1a10;background:linear-gradient(90deg,#b5382b 14px,transparent 14px calc(100% - 14px),#b5382b calc(100% - 14px)),linear-gradient(#fff8e6,#ecdcb4);border:4px solid #d9b56a;box-shadow:0 8px 20px #0009}
 html.classic footer b{font-size:24px}html.classic footer span{margin-bottom:8px}
 html.classic #cnt{color:#8c2318!important;margin:0}
+#fold{position:fixed;inset:0;z-index:5;background:#000a;transition:background .4s;animation:fade .35s}
+@keyframes fade{from{background:#0000}}
+#fold.gone{background:#0000}
+#fold .book{position:fixed;perspective:2200px;transform-origin:50% 50%}
+#fold .page,#fold .leaf,#fold .front,#fold .back{position:absolute;inset:0}
+#fold .page{display:flex;flex-direction:column;padding:18px 16px;background:linear-gradient(90deg,#0004,transparent 9%),#f3ecdd;color:#241a12;border-radius:2px 6px 6px 2px;box-shadow:0 30px 60px #000a;font-family:Georgia,serif}
+#fold h3{font-size:15px;letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid #241a12;padding-bottom:8px}
+#fold .list{flex:1;overflow:auto;touch-action:pan-y;font-size:15px}
+#fold .list button{display:flex;gap:10px;align-items:baseline;width:100%;height:auto;margin:0;padding:10px 4px;color:inherit;background:none;border-radius:0;border-bottom:1px solid #0002;text-align:left}
+#fold .list span{flex:1}#fold .list small{min-width:22px;opacity:.6}#fold .list .now{font-weight:700;color:#a3231a}
+#fold .leaf{transform-origin:0 50%;transform-style:preserve-3d;z-index:1}
+#fold .front,#fold .back{-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 20px 50px #0008}
+#fold .front{background:#333 center/cover;border-radius:4px}
+#fold .back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;border-radius:6px 2px 2px 6px;background:linear-gradient(270deg,#0007,transparent 9%),var(--l)}
+#fold .back i{width:62%;aspect-ratio:1;background:center/cover;border-radius:4px;box-shadow:0 10px 30px #000a}
+#fold .back b{font-size:20px}#fold .back span{opacity:.65}
+#fold .shutfold{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));background:#fff3}
 </style>
 </head>
 <body>
@@ -413,7 +430,9 @@ let upcoming=null, history_=[], skipId=null, skipUntil=0;
 /* same cover: turn the record over, the sleeve stays where it is */
 async function flip(me){
  const p=$('plate');
- [$('sleeve'),p].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition=el.style.transform=el.style.opacity=''});
+ [$('sleeve'),p].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+ $('sleeve').style.transition=$('sleeve').style.transform=$('sleeve').style.opacity='';
+ p.style.transition='transform .15s ease-out';p.style.transform=p.style.opacity='';
  const a=$('vinyl').getBoundingClientRect(), b=p.getBoundingClientRect();
  p.style.transformOrigin=`${a.left+a.width/2-b.left}px ${a.top+a.height/2-b.top}px`;
  const f=(deg,size)=>({transform:`perspective(1600px) rotateY(${deg}deg) scale(${size})`});
@@ -747,15 +766,45 @@ function card(title,search){
  job++;$('rows').className='';$('card').hidden=false;$('ct').textContent=title;$('q').hidden=!search;$('q').value='';note(demo?'Verbinde zuerst Spotify.':'');
  return !demo&&job;
 }
+let folded=null;
 async function tracks(){
- if(!s.id)return;
- const my=card(s.name);if(!my)return;
- if(!s.alId)return note('Zu diesem Titel gibt es keine Titelliste.');
+ if(!s.id||folded)return;
+ const art=$('art').getBoundingClientRect(), song=s;
+ const P=Math.min(innerWidth*.47,innerHeight*.76,520), left=(innerWidth-P)/2, top=(innerHeight-P)/2;
+ const box=document.createElement('div');box.id='fold';
+ box.innerHTML='<div class="book"><div class="page"><h3>Titelliste</h3><div class="list">Lädt …</div></div><div class="leaf"><div class="front"></div><div class="back"><i></i><b></b><span></span></div></div></div><button class="shutfold">Schließen</button>';
+ const q=c=>box.querySelector(c), book=q('.book'), leaf=q('.leaf'), list=q('.list');
+ book.style.cssText=`left:${left}px;top:${top}px;width:${P}px;height:${P}px`;
+ if(song.img)q('.front').style.backgroundImage=q('.back i').style.backgroundImage=`url("${song.img}")`;
+ q('.back b').textContent=song.name;q('.back span').textContent=song.by;
+ document.body.append(box);$('sleeve').style.visibility='hidden';
+ const from=`translate(${art.left+art.width/2-innerWidth/2}px,${art.top+art.height/2-innerHeight/2}px) scale(${art.width*.94/P}) rotate(-4deg)`;
+ const opt={duration:420,easing:'cubic-bezier(.3,.8,.25,1)',fill:'both'}, swing={duration:780,delay:300,easing:'cubic-bezier(.45,.05,.2,1)',fill:'both'};
+ const anims=[book.animate([{transform:from},{transform:'translate(0px,0px) scale(1) rotate(0deg)'}],opt),
+  book.animate([{translate:'0px 0px'},{translate:`${P/2}px 0px`}],swing),
+  leaf.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}],swing)];
+ const born=Date.now();let closing=false;
+ const shut=async()=>{
+  if(closing||Date.now()-born<500)return;closing=true;
+  anims[1].reverse();anims[2].reverse();await wait_(720);
+  anims[0].reverse();box.classList.add('gone');await wait_(430);
+  box.remove();$('sleeve').style.visibility='';folded=null;
+ };
+ folded=shut;
+ q('.shutfold').onclick=shut;box.onclick=e=>{if(e.target===box)shut()};
+ if(demo)return list.textContent='Verbinde zuerst Spotify.';
+ if(!song.alId)return list.textContent='Zu diesem Titel gibt es keine Titelliste.';
  try{
-  const al=s.al,cur=s.id,j=await get('https://api.spotify.com/v1/albums/'+s.alId+'/tracks?limit=50');
-  if(my!==job)return;
-  j.items.forEach((x,i)=>row((x.id===cur?'▶ ':i+1+'. ')+x.name,by(x),'',()=>start({context_uri:al,offset:{uri:x.uri}})));
- }catch(e){note(e.message)}
+  const j=await get('https://api.spotify.com/v1/albums/'+song.alId+'/tracks?limit=50');
+  list.textContent='';
+  j.items.forEach((x,i)=>{
+   const b=document.createElement('button'),n=document.createElement('small'),t=document.createElement('span'),d=document.createElement('small');
+   n.textContent=x.id===song.id?'▶':i+1;t.textContent=x.name;d.textContent=fmt(x.duration_ms);b.append(n,t,d);
+   if(x.id===song.id)b.className='now';
+   b.onclick=async()=>{try{await start({context_uri:song.al,offset:{uri:x.uri}});shut();setTimeout(poll,500)}catch(e){list.textContent=e.message}};
+   list.append(b);
+  });
+ }catch(e){list.textContent=e.message}
 }
 $('queue').onclick=async()=>{
  const my=card('Als Nächstes');if(!my)return;
@@ -784,7 +833,9 @@ $('cx').onclick=()=>$('card').hidden=true;
 $('card').onclick=e=>{if(e.target===$('card')&&Date.now()-held>700)$('card').hidden=true};
 
 let sw=null;
-const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition=x?'none':'transform .35s ease-out,opacity .35s';l.transform=x?`translate3d(${x}px,0,0)`:'';l.opacity=''});
+const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).style, t=x<0?upcoming:history_[history_.length-1];
+ if(i==='sleeve'&&x&&t&&((t.img&&t.img===s.img)||(t.al&&t.al===s.al)))return;
+ l.transition=x?'none':'transform .35s ease-out,opacity .35s';l.transform=x?`translate3d(${x}px,0,0)`:'';l.opacity=''});
 const fly=d=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition='transform .28s ease-in,opacity .28s';l.transform=`translate3d(${d*700}px,0,0)`;l.opacity=0});
 deck.addEventListener('pointerdown',e=>{
  if(sw||e.target.closest('#plate,#arm'))return;
