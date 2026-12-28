@@ -212,6 +212,7 @@ html.classic #cnt{color:#8c2318!important;margin:0}
 #fold .back b{font:600 24px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 #fold .back span{font-size:14px;letter-spacing:.24em;text-transform:uppercase}
 #fold .front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain),linear-gradient(90deg,#0007,#fff5 2%,#0004 3.5%,transparent 6%),linear-gradient(125deg,#ffffff38,transparent 35% 70%,#0004),radial-gradient(circle,transparent 0 44%,#ffffff1c 44.6%,transparent 45.4%);box-shadow:inset 0 0 0 1px #fff6}
+#fold,#card,#lib,#setup,#bg,#wind{position:absolute!important}
 </style>
 </head>
 <body>
@@ -445,13 +446,13 @@ async function flip(me){
  p.style.transition='transform .15s ease-out';p.style.transform=p.style.opacity='';
  const a=$('vinyl').getBoundingClientRect(), b=p.getBoundingClientRect();
  p.style.transformOrigin=`${a.left+a.width/2-b.left}px ${a.top+a.height/2-b.top}px`;
- const f=(deg,size)=>({transform:`perspective(1600px) rotateY(${deg}deg) scale(${size})`});
+ const f=(w,size)=>({transform:`scale(${w*size},${size})`});
  await wait_(160);if(me!==turn)return;
- await p.animate([f(0,1),f(90,1.07)],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
+ await p.animate([f(1,1),f(.02,1.08)],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
  if(me!==turn)return;
  paintSong();speed=0;
  p.getAnimations().forEach(x=>x.cancel());
- p.animate([f(-90,1.07),f(0,1)],{duration:430,easing:'cubic-bezier(.15,.7,.25,1)'});
+ p.animate([f(.02,1.08),f(1,1)],{duration:430,easing:'cubic-bezier(.15,.7,.25,1)'});
  await wait_(430);
  if(me===turn){swapping=false;p.style.transformOrigin=''}
 }
@@ -738,17 +739,28 @@ const grabbing=false;
 const start=body=>api('/play','PUT',JSON.stringify(body));
 async function put(mix){
  mix=mix===true;
- const it=list[cur];if(!it||grabbing)return;
- 
+ const it=list[cur];if(!it)return;
+ $('lib').hidden=true;
+ const toast=t=>{$('wind').textContent=t;$('wind').classList.add('on');setTimeout(()=>$('wind').classList.remove('on'),3000)};
+ const shuffle=()=>api('/shuffle?state='+mix,'PUT').catch(()=>{});
  try{
-  try{await api('/shuffle?state='+mix,'PUT')}catch(e){}
+  let body;
   if(it.liked){
-   try{await start({context_uri:'spotify:user:'+(await get(API)).id+':collection'})}
-   catch(e){await start({uris:(await get(API+'/tracks?limit=50')).items.map(x=>(x.track||x.item).uri)})}
-  }else await start({context_uri:it.uri,offset:{position:mix&&it.n?Math.floor(Math.random()*it.n):0},position_ms:0});
-  for(const pause of [300,900]){await wait_(pause);try{await api('/shuffle?state='+mix,'PUT')}catch(e){}}
-  $('lib').hidden=true;setTimeout(poll,700);
- }catch(e){$('libmsg').textContent=e.message}
+   const uris=(await get(API+'/tracks?limit=50')).items.map(x=>(x.track||x.item).uri);
+   body={uris};
+  }else{
+   body={context_uri:it.uri,offset:{position:mix&&it.n?Math.floor(Math.random()*it.n):0},position_ms:0};
+  }
+  await shuffle();
+  await start(body);
+  setTimeout(poll,300);setTimeout(poll,1000);
+  await wait_(700);await shuffle();
+  if(body.context_uri){
+   const now_=await api('');
+   if(now_&&now_.context?.uri!==it.uri){await start(body);await shuffle();setTimeout(poll,500)}
+  }
+  if(it.n===1)toast('Single mit 1 Titel, danach spielt Spotify Ähnliches');
+ }catch(e){$('lib').hidden=false;$('libmsg').textContent=e.message}
 }
 $('add').onclick=async()=>{
  const m=(prompt('Spotify-Link der Playlist einfügen')||'').match(/playlist[\/:]([A-Za-z0-9]+)/);
@@ -835,7 +847,7 @@ $('q').oninput=()=>{clearTimeout(typing);typing=setTimeout(async()=>{
  try{
   const j=await get('https://api.spotify.com/v1/search?type=track,album&limit=8&q='+encodeURIComponent(q));
   if(my!==job)return;note('');
-  j.tracks.items.forEach(x=>row(x.name,'Song, '+by(x),x.album.images.at(-1)?.url,()=>start({context_uri:x.album.uri,offset:{uri:x.uri}})));
+  j.tracks.items.forEach(x=>row(x.name,'Song, '+by(x),x.album.images.at(-1)?.url,()=>start({uris:[x.uri]})));
   j.albums.items.forEach(x=>row(x.name,'Album, '+by(x),x.images.at(-1)?.url,()=>start({context_uri:x.uri})));
   if(!$('rows').children.length)note('Nichts gefunden.');
  }catch(e){note(e.message)}
