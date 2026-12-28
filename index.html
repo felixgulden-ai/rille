@@ -132,6 +132,7 @@ main::before{background:linear-gradient(var(--l) 0,transparent 16%,transparent 5
 #lib{background:linear-gradient(var(--l) 40px,var(--v) 30%,var(--l) 85%)!important}
 #card{background:linear-gradient(var(--l) 24px,#0004 130px)!important}
 #setup{background:linear-gradient(var(--l) 24px,#000c 130px)!important}
+#stage>.ghost{z-index:0}
 </style>
 </head>
 <body>
@@ -331,28 +332,55 @@ function tint(url){
 let turn=0, swapping=false, flick=0, drawn=0;
 const wait_=ms=>new Promise(r=>setTimeout(r,ms));
 function paintSong(){
- const u=s.img;setTimeout(()=>tint(u),850);
+ const u=s.img;setTimeout(()=>tint(u),500);
  u?$('art').setAttribute('href',u):$('art').removeAttribute('href');
  if(!u)$('bg').style.backgroundImage='';
  if(designs[v%designs.length][3]==='cover')look();
  fit('title',s.name);fit('artist',s.by);
 }
+let upcoming=null, history_=[], skipId=null, skipUntil=0;
 async function swap(){
- const me=++turn, d=flick, els=[$('sleeve'),$('plate')];flick=0;swapping=true;
- const at=(x,a)=>({transform:`translate3d(${x}px,0,0)`,opacity:a});
- if(!d)els.forEach((el,i)=>{el.getAnimations().forEach(a=>a.cancel());el.animate([at(0,1),at(i?170:-170,0)],{duration:280,easing:'ease-in',fill:'forwards'})});
+ const me=++turn, d=flick||-1;flick=0;
  const im=new Image();im.src=s.img||'';
- await Promise.all([wait_(d?120:280),Promise.race([im.decode().catch(()=>{}),wait_(1200)])]);
+ await Promise.race([im.decode().catch(()=>{}),wait_(700)]);
  if(me!==turn)return;
+ swapping=true;
+ document.querySelectorAll('.ghost').forEach(g=>g.remove());
+ const move={duration:430,easing:'cubic-bezier(.25,.8,.25,1)'};
+ const els=[$('sleeve'),$('plate')], olds=els.map(el=>{
+  const g=el.cloneNode(true),from=el.style.transform||'translate3d(0px,0,0)';
+  g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.className='ghost';
+  el.after(g);return [g,from];
+ });
  paintSong();speed=0;
- els.forEach((el,i)=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition=el.style.transform=el.style.opacity='';el.animate([at(d?-d*420:i?170:-170,0),at(0,1)],{duration:550,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
- await wait_(550);
+ olds.forEach(([g,from])=>g.animate([{transform:from,opacity:1},{transform:`translate3d(${d*900}px,0,0)`,opacity:0}],{...move,fill:'forwards'}));
+ els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition=el.style.transform=el.style.opacity='';el.animate([{transform:`translate3d(${-d*900}px,0,0)`,opacity:.3},{transform:'translate3d(0px,0,0)',opacity:1}],move)});
+ await wait_(450);
+ olds.forEach(([g])=>g.remove());
  if(me===turn)swapping=false;
 }
+const lookAhead=()=>setTimeout(async()=>{
+ if(demo)return;
+ try{
+  const x=(await get('https://api.spotify.com/v1/me/player/queue')).queue[0];
+  if(!x)return;
+  upcoming={id:x.id,name:x.name,by:x.artists?x.artists.map(a=>a.name).join(', '):x.show?.name||'',img:(x.album?.images||x.images||[])[0]?.url||'',dur:x.duration_ms,al:x.album?.uri,alId:x.album?.id};
+  new Image().src=upcoming.img;
+ }catch(e){}
+},600);
 function show(n){
+ if(n.id===skipId&&Date.now()<skipUntil)return;
  const changed=n.id!==s.id;
+ if(changed&&s.id&&flick<=0){history_.push({...s});if(history_.length>20)history_.shift()}
  s={...n,at:Date.now()};icon();
- if(changed)swap();
+ if(changed){upcoming=null;swap();lookAhead()}
+}
+function skip(d){
+ const target=d<0?upcoming:history_.pop();
+ flick=d;if(!target)slide(0);
+ cmd(d<0?'/next':'/previous','POST');setTimeout(poll,250);setTimeout(poll,1100);
+ if(target&&target.id!==s.id){skipId=s.id;skipUntil=Date.now()+3000;show({...target,playing:true,pos:0})}
+ else setTimeout(()=>flick=0,3000);
 }
 async function poll(){
  if(demo||drag||document.hidden||!store.get('rt')||Date.now()<wait)return;
@@ -664,8 +692,7 @@ const release=e=>{
  const {dx,dy,cover}=sw;sw=null;
  if(e.type==='pointerup'&&dy<-90&&-dy>Math.abs(dx)){slide(0);$('libbtn').onclick();return}
  if(e.type==='pointerup'&&Math.abs(dx)>110&&s.id&&!demo){
-  flick=Math.sign(dx);fly(flick);cmd(dx<0?'/next':'/previous','POST');setTimeout(poll,200);setTimeout(poll,1000);
-  setTimeout(()=>{flick=0;if(!swapping)slide(0)},2500);
+  skip(Math.sign(dx));
  }else{slide(0);if(e.type==='pointerup'&&cover&&Math.abs(dx)<8)tracks()}
 };
 deck.addEventListener('pointerup',release);deck.addEventListener('pointercancel',release);
