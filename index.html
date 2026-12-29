@@ -225,6 +225,8 @@ html.classic #cnt{color:#8c2318!important;margin:0}
 #fold .page footer{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;padding-top:8px;border-top:1px solid #fff5;margin:0}
 #fold .shutfold{background:#2b2630!important;z-index:2}
 body:has(#fold) #panel{visibility:hidden}
+#stage #sleeve *{pointer-events:none}
+#stage #sleeve .hit{pointer-events:all}
 </style>
 </head>
 <body>
@@ -255,10 +257,10 @@ body:has(#fold) #panel{visibility:hidden}
 <g style="fill:var(--v)"><path d="M629 104l13 11v597l-13-13z"/><path d="M34 699h595l13 13H47z"/></g>
 <path d="M629 104l13 11v597l-13-13z" fill="#000" opacity=".3"/><path d="M34 699h595l13 13H47z" fill="#000" opacity=".55"/>
 <rect x="30" y="100" width="600" height="600" rx="5" fill="url(#ph)"/>
-<image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
+<image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/><rect class="hit" x="180" y="250" width="300" height="300" fill="transparent"/>
 <defs>
 <linearGradient id="gloss" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".03"/><stop offset=".48" stop-color="#fff" stop-opacity=".13"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
-<linearGradient id="fold"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="kfold"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
 <pattern id="gp" width="160" height="160" patternUnits="userSpaceOnUse"><image id="grain" width="160" height="160"/></pattern>
 </defs>
 <g style="pointer-events:none">
@@ -266,7 +268,7 @@ body:has(#fold) #panel{visibility:hidden}
 <circle cx="330" cy="400" r="268" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="5"/>
 <circle cx="332" cy="402" r="263" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="3"/>
 <rect x="30" y="100" width="600" height="600" rx="5" fill="url(#gloss)"/>
-<rect x="30" y="100" width="24" height="600" fill="url(#fold)"/>
+<rect x="30" y="100" width="24" height="600" fill="url(#kfold)"/>
 <rect x="613" y="103" width="14" height="594" fill="#000" opacity=".16"/>
 <path d="M612 104v592" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
 <path d="M32 698V102H628" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
@@ -821,6 +823,8 @@ function faintGrain(){
 }
 async function tracks(){
  if(!s.id||folded)return;
+ folded=()=>{};
+ if(s.img){const pre=new Image();pre.src=s.img;await Promise.race([pre.decode().catch(()=>{}),wait_(1500)])}
  const art=$('art').getBoundingClientRect(), song=s;
  const P=Math.min(innerWidth*.47,innerHeight*.76,520), left=(innerWidth-P)/2, top=(innerHeight-P)/2;
  const box=document.createElement('div');box.id='fold';
@@ -833,10 +837,11 @@ async function tracks(){
  copy.querySelectorAll('[transform^="rotate(-4"]').forEach(g=>g.removeAttribute('transform'));
  copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
  copy.setAttribute('viewBox','30 100 600 600');copy.style.cssText='width:100%;height:100%;overflow:visible;pointer-events:none';
+ if(song.img){copy.querySelector('[fill="url(#ph)"]')?.remove();q('.front').style.setProperty('background',`url("${song.img}") center/cover`,'important')}
  q('.front').append(copy);
  q('.back b').textContent=song.name;q('.back span').textContent=song.by;
  box.style.setProperty('--grain',`url(${faintGrain()})`);
- document.body.append(box);$('sleeve').style.visibility='hidden';
+ document.body.append(box);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(box.isConnected)$('sleeve').style.visibility='hidden'}));
  const from=`translate(${art.left+art.width/2-innerWidth/2}px,${art.top+art.height/2-innerHeight/2}px) scale(${art.width*.94/P}) rotate(-4deg)`;
  const opt={duration:420,easing:'cubic-bezier(.3,.8,.25,1)',fill:'both'}, swing={duration:780,delay:300,easing:'cubic-bezier(.45,.05,.2,1)',fill:'both'};
  const anims=[book.animate([{transform:from},{transform:'translate(0px,0px) scale(1) rotate(0deg)'}],opt),
@@ -899,7 +904,7 @@ const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).styl
 const fly=d=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition='transform .28s ease-in,opacity .28s';l.transform=`translate3d(${d*700}px,0,0)`;l.opacity=0});
 deck.addEventListener('pointerdown',e=>{
  if(sw||e.target.closest('#plate,#arm'))return;
- sw={x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')};deck.setPointerCapture(e.pointerId);
+ sw={x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')&&!document.body.classList.contains('idle')};deck.setPointerCapture(e.pointerId);
 });
 deck.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id){sw.dx=e.clientX-sw.x;sw.dy=e.clientY-sw.y;if(!sw.raf)sw.raf=requestAnimationFrame(()=>{if(sw){sw.raf=0;slide(Math.abs(sw.dx)>Math.abs(sw.dy)?sw.dx*.7:0)}})}});
 const release=e=>{
