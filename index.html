@@ -236,6 +236,7 @@ body.standby #panel{opacity:0}
 html.classic #clock{color:#f3d58f;text-shadow:0 0 18px #ff9b3d99,0 4px 14px #000c}
 html.classic #clock b{font-family:Limelight,Georgia,serif;font-weight:400;letter-spacing:.02em;font-size:min(10vw,112px)}
 html.classic #clock span{display:block;font-family:Georgia,serif;font-style:italic;margin-top:8px;opacity:.9}
+html.classic #rl{display:none}
 </style>
 </head>
 <body>
@@ -303,7 +304,7 @@ html.classic #clock span{display:block;font-family:Georgia,serif;font-style:ital
 <circle r="13" fill="#d9dce0" stroke="#000" stroke-width="5" stroke-opacity=".35"/>
 </g>
 </g>
-</svg></div><svg id="deck" viewBox="0 0 1200 840"><g transform="translate(1130 130)">
+</svg></div><div id="rl"><svg viewBox="0 0 1200 840"><g id="seekring" transform="translate(760 400)" fill="none"><circle r="366" stroke="#ffffff12" stroke-width="2"/><circle id="prog" r="366" transform="rotate(-90)" style="stroke:var(--a);opacity:.55" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 2300"/><circle id="knob" cy="-366" r="5.5" style="fill:var(--a);opacity:.85"/><circle id="ringhit" r="366" stroke="transparent" stroke-width="30" style="pointer-events:stroke"/></g></svg></div><svg id="deck" viewBox="0 0 1200 840"><g transform="translate(1130 130)">
 <circle r="56" fill="#0003" stroke="#fff2"/>
 <g id="arm">
 <rect x="-90" y="-45" width="590" height="90" fill="transparent"/>
@@ -450,7 +451,7 @@ function tint(url){
  };
  im.src=url+'?farbe';
 }
-let seekHold=0, armAt=0, turn=0, swapping=false, flick=0, drawn=0;
+let ringAt=null, ringId=null, ringSmooth=0, ringDrawn=-1, seekHold=0, armAt=0, turn=0, swapping=false, flick=0, drawn=0;
 const wait_=ms=>new Promise(r=>setTimeout(r,ms));
 let shown={}, side=0;
 function paintSong(){
@@ -467,6 +468,7 @@ async function flip(me){
  const p=$('plate');
  [$('sleeve'),p].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
  $('sleeve').style.transition=$('sleeve').style.transform=$('sleeve').style.opacity='';
+ $('rl').getAnimations().forEach(a=>a.cancel());$('rl').style.transition=$('rl').style.transform=$('rl').style.opacity='';
  p.style.transition='transform .15s ease-out';p.style.transform=p.style.opacity='';
  const a=$('vinyl').getBoundingClientRect(), b=p.getBoundingClientRect();
  p.style.transformOrigin=`${a.left+a.width/2-b.left}px ${a.top+a.height/2-b.top}px`;
@@ -475,7 +477,7 @@ async function flip(me){
  await p.animate([f(1,1),f(.02,1.08)],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
  if(me!==turn)return;
  side^=1;$('side').textContent='Seite '+'AB'[side];
- paintSong();speed=0;
+ paintSong();speed=0;ringId=s.id;
  p.getAnimations().forEach(x=>x.cancel());
  p.animate([f(.02,1.08),f(1,1)],{duration:430,easing:'cubic-bezier(.15,.7,.25,1)'});
  await wait_(430);
@@ -492,12 +494,12 @@ async function swap(){
  if((shown.img&&s.img===shown.img)||(shown.al&&s.al===shown.al))return flip(me);
  side=0;$('side').textContent='Seite A';
  const move={duration:430,easing:'cubic-bezier(.25,.8,.25,1)'};
- const els=[$('sleeve'),$('plate')], olds=els.map(el=>{
+ const els=[$('sleeve'),$('plate'),$('rl')], olds=els.map(el=>{
   const g=el.cloneNode(true),from=el.style.transform||'translate3d(0px,0,0)';
   g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.className='ghost';
   el.after(g);return [g,from];
  });
- paintSong();speed=0;
+ paintSong();speed=0;ringId=s.id;ringSmooth=s.id?now()/s.dur:0;
  olds.forEach(([g,from])=>g.animate([{transform:from,opacity:1},{transform:`translate3d(${d*900}px,0,0)`,opacity:0}],{...move,fill:'forwards'}));
  els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition=el.style.transform=el.style.opacity='';el.animate([{transform:`translate3d(${-d*900}px,0,0)`,opacity:.3},{transform:'translate3d(0px,0,0)',opacity:1}],move)});
  await wait_(450);
@@ -560,6 +562,11 @@ function frame(ts){
  const p=now();
  if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
+ if(ringAt!==null||s.id===ringId){
+  const goal=ringAt??(s.id?(scr&&drag?aim(scr):p)/s.dur:0);
+  ringSmooth+=(goal-ringSmooth)*(ringAt===null?Math.min(1,dt*12):1);
+ }
+ if(Math.abs(ringSmooth-ringDrawn)>.0004){const a=(ringDrawn=ringSmooth)*6.2832;$('prog').setAttribute('stroke-dasharray',`${ringSmooth*2299.7} 2300`);$('knob').setAttribute('cx',366*Math.sin(a));$('knob').setAttribute('cy',-366*Math.cos(a))}
  if(rot!==drawn&&(drawn=rot)!==null)$('spin').setAttribute('transform',`rotate(${rot})`);
  hiss();
  if(Math.abs(angle-armAt)>.02)$('arm').setAttribute('transform',`rotate(${armAt=angle})`);
@@ -909,12 +916,12 @@ $('cx').onclick=()=>$('card').hidden=true;
 $('card').onclick=e=>{if(e.target===$('card')&&Date.now()-held>700)$('card').hidden=true};
 
 let sw=null;
-const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).style, t=x<0?upcoming:history_[history_.length-1];
- if(i==='sleeve'&&x&&t&&((t.img&&t.img===s.img)||(t.al&&t.al===s.al)))return;
+const deck=$('stage'), slide=x=>['sleeve','plate','rl'].forEach(i=>{const l=$(i).style, t=x<0?upcoming:history_[history_.length-1];
+ if(i!=='plate'&&x&&t&&((t.img&&t.img===s.img)||(t.al&&t.al===s.al)))return;
  l.transition=x?'none':'transform .35s ease-out,opacity .35s';l.transform=x?`translate3d(${x}px,0,0)`:'';l.opacity=''});
 const fly=d=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition='transform .28s ease-in,opacity .28s';l.transform=`translate3d(${d*700}px,0,0)`;l.opacity=0});
 deck.addEventListener('pointerdown',e=>{
- if(sw||e.target.closest('#plate,#arm'))return;
+ if(sw||e.target.closest('#plate,#arm,#seekring'))return;
  sw={x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')&&!document.body.classList.contains('idle')};deck.setPointerCapture(e.pointerId);
 });
 deck.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id){sw.dx=e.clientX-sw.x;sw.dy=e.clientY-sw.y;if(!sw.raf)sw.raf=requestAnimationFrame(()=>{if(sw){sw.raf=0;slide(Math.abs(sw.dx)>Math.abs(sw.dy)?sw.dx*.7:0)}})}});
@@ -951,7 +958,7 @@ const mq=matchMedia('(orientation:portrait)');
 let classic=false;
 function orient(){
  const p=mq.matches;
- document.querySelectorAll('#stage svg').forEach(x=>x.setAttribute('viewBox',p?(classic?'370 -350 840 1200':'390 -490 810 1320'):'0 0 1200 840'));
+ document.querySelectorAll('#stage svg').forEach(x=>x.setAttribute('viewBox',p?(classic?'370 -350 840 1200':'390 -490 810 1320'):classic?'0 0 1200 840':'0 0 1200 905'));
  $('pos').setAttribute('transform',classic?(p?'translate(595 -390) scale(.5)':'translate(8 180) scale(.55)'):p?'translate(430 -560)':'');
 }
 mq.addEventListener('change',orient);orient();
@@ -995,6 +1002,21 @@ function setMode(on){
 $('mode').onclick=()=>setMode(!classic);
 setTimeout(()=>{if(store.get('classic')==='1')setMode(true)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.firstChild.style.backgroundImage=`url("${e.target.dataset.img}")`;io.unobserve(e.target)}),{rootMargin:'200px'});
+const ringFrac=e=>{const q=pt(e);return (Math.atan2(q.x-760,400-q.y)/6.2832+1)%1};
+const hit=$('ringhit');
+hit.addEventListener('pointerdown',e=>{if(!s.id)return;hit.setPointerCapture(e.pointerId);ringAt=ringFrac(e)});
+hit.addEventListener('pointermove',e=>{
+ if(ringAt===null)return;
+ const f=ringFrac(e);ringAt=Math.abs(f-ringAt)>.5?(ringAt>.5?.999:0):f;
+ $('wind').textContent=fmt(ringAt*s.dur)+' / '+fmt(s.dur);$('wind').classList.add('on');
+});
+const ringEnd=async e=>{
+ if(ringAt===null)return;
+ const ms=Math.max(0,Math.round(Math.min(ringAt*s.dur,s.dur-2000)));ringAt=null;$('wind').classList.remove('on');
+ if(e.type==='pointercancel')return;
+ s.pos=ms;s.at=Date.now();seekHold=Date.now()+2000;await cmd('/seek?position_ms='+ms,'PUT');
+};
+hit.addEventListener('pointerup',ringEnd);hit.addEventListener('pointercancel',ringEnd);
 let lastTouch=Date.now();
 ['pointerdown','pointerup'].forEach(n=>document.addEventListener(n,()=>{lastTouch=Date.now();document.body.classList.remove('standby')},true));
 setInterval(()=>{
