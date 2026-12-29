@@ -21,9 +21,6 @@ main{position:relative;height:100%;display:flex;flex-direction:column;text-align
 text{text-anchor:middle;fill:#f4ece4}
 #panel{transition:opacity .7s}
 .idle #panel{opacity:0;pointer-events:none}
-.bar{height:3px;max-width:420px;margin:auto;border-radius:3px;background:#fff3;overflow:hidden}
-#fill{height:100%;width:0;background:#fff}
-#time{font-size:12px;opacity:.6;margin:6px;font-variant-numeric:tabular-nums}
 button{font:inherit;color:#fff;background:#ffffff1c;border:0;border-radius:99px;min-width:54px;height:54px;padding:0 18px;margin:0 5px;touch-action:manipulation;transition:transform .12s}
 button:active{transform:scale(.9)}
 #pp{width:64px;height:64px;background:#fff;color:#241531;vertical-align:middle}
@@ -44,7 +41,6 @@ rect[opacity=".25"]{fill:var(--v);opacity:.7}
 #vinyl,#pp{transition:fill 1s,stroke 1s,background 1s}
 main{padding:env(safe-area-inset-top) 8px 0}
 #panel{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom))}
-.bar,#time{display:none}
 #plate{touch-action:none;cursor:grab}
 #lib{position:fixed;inset:0;z-index:2;overflow:auto;background:#000d;padding:44px 24px;text-align:center}
 #lib[hidden]{display:none}
@@ -227,12 +223,20 @@ html.classic #cnt{color:#8c2318!important;margin:0}
 body:has(#fold) #panel{visibility:hidden}
 #stage #sleeve *{pointer-events:none}
 #stage #sleeve .hit{pointer-events:all}
+#clock{position:absolute;left:7vw;top:50%;transform:translateY(-50%);text-align:left;pointer-events:none;opacity:0;transition:opacity 1.2s;text-shadow:0 4px 24px #000a}
+#clock b{display:block;font-size:min(13vw,150px);line-height:1;font-weight:400;font-variant-numeric:tabular-nums}
+#clock span{font-size:20px;opacity:.7}
+body.standby #clock{opacity:1}
+#stage>#sleeve{transition:opacity 1.2s}
+body.standby #stage>#sleeve{opacity:.1!important}
+body.standby #panel{opacity:0}
+@media(orientation:portrait){#clock{left:0;right:0;top:22%;text-align:center}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <main>
-<div id="stage"><svg id="wood" viewBox="0 0 1200 840">
+<div id="stage"><svg id="wood" viewBox="0 0 1200 905">
 <defs><linearGradient id="chrome" x2="1" y2="1"><stop stop-color="#f4f4f2"/><stop offset=".35" stop-color="#8d9094"/><stop offset=".6" stop-color="#e7e8e6"/><stop offset="1" stop-color="#63666a"/></linearGradient><clipPath id="pc"><rect x="370" y="10" width="826" height="820" rx="34"/></clipPath></defs>
 <rect x="382" y="28" width="826" height="820" rx="38" fill="#000" opacity=".45"/>
 <image id="grainw" x="370" y="10" width="826" height="820" preserveAspectRatio="none" clip-path="url(#pc)"/>
@@ -245,7 +249,7 @@ body:has(#fold) #panel{visibility:hidden}
 <circle cx="1140" cy="765" r="40" fill="url(#chrome)"/><path d="M1140 765l-18-24" stroke="#222" stroke-width="6" stroke-linecap="round"/>
 <text x="1140" y="710" font-size="18" style="fill:#f0d9a6;font-family:Georgia,serif">33 / 45</text>
 <text x="465" y="55" font-size="24" style="fill:#f0d9a6;font:italic 26px Georgia,serif">Rille Classic</text>
-</svg><div id="sleeve"><svg viewBox="0 0 1200 840"><defs>
+</svg><div id="sleeve"><svg viewBox="0 0 1200 905"><defs>
 <radialGradient id="shade"><stop offset=".86" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>
 <linearGradient id="sheen" x2="1" y2="1"><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="ph" x2="1" y2="1"><stop stop-color="#6d3bb0"/><stop offset="1" stop-color="#f08a6c"/></linearGradient>
@@ -257,7 +261,7 @@ body:has(#fold) #panel{visibility:hidden}
 <g style="fill:var(--v)"><path d="M629 104l13 11v597l-13-13z"/><path d="M34 699h595l13 13H47z"/></g>
 <path d="M629 104l13 11v597l-13-13z" fill="#000" opacity=".3"/><path d="M34 699h595l13 13H47z" fill="#000" opacity=".55"/>
 <rect x="30" y="100" width="600" height="600" rx="5" fill="url(#ph)"/>
-<image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/><rect class="hit" x="180" y="250" width="300" height="300" fill="transparent"/>
+<image id="art" x="30" y="100" width="600" height="600" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/><rect class="hit" x="30" y="100" width="600" height="600" fill="transparent"/>
 <defs>
 <linearGradient id="gloss" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".03"/><stop offset=".48" stop-color="#fff" stop-opacity=".13"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
 <linearGradient id="kfold"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
@@ -276,7 +280,7 @@ body:has(#fold) #panel{visibility:hidden}
 </g>
 </g>
 </g>
-</g></svg></div><div id="plate"><svg viewBox="0 0 1200 840"><g transform="translate(760 400)">
+</g></svg></div><div id="plate"><svg viewBox="0 0 1200 905"><g transform="translate(760 400)">
 <circle cx="8" cy="18" r="390" fill="url(#shade)"/>
 <g id="disc">
 <circle id="vinyl" r="350" stroke="#ffffff55" stroke-width="2"/>
@@ -286,6 +290,7 @@ body:has(#fold) #panel{visibility:hidden}
 <image id="skin" x="-350" y="-350" width="700" height="700" clip-path="url(#kc)" preserveAspectRatio="xMidYMid slice"/><g id="fx"></g>
 <circle r="154" fill="#171418" stroke="#e8d8c8" stroke-width="4"/>
 <text id="title" y="-48" font-size="34" font-weight="700">Keine Platte</text>
+<text id="side" x="-88" y="9" font-size="17" font-weight="700" opacity=".8">Seite A</text>
 <text id="artist" y="68" font-size="22">Starte Spotify</text>
 <text font-size="12" opacity=".6"><textPath href="#ring" startOffset="50%">Rille, 33⅓ Umdrehungen pro Minute</textPath></text>
 </g>
@@ -293,7 +298,8 @@ body:has(#fold) #panel{visibility:hidden}
 <circle r="13" fill="#d9dce0" stroke="#000" stroke-width="5" stroke-opacity=".35"/>
 </g>
 </g>
-</svg></div><svg id="deck" viewBox="0 0 1200 840"><g transform="translate(1130 130)">
+</svg></div><svg id="deck" viewBox="0 0 1200 905"><g id="seekring" transform="translate(760 400)" fill="none"><circle r="366" stroke="#ffffff12" stroke-width="2"/><circle id="prog" r="366" transform="rotate(-90)" style="stroke:var(--a);opacity:.55" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 2300"/><circle id="knob" cy="-366" r="5.5" style="fill:var(--a);opacity:.85"/><circle id="ringhit" r="366" stroke="transparent" stroke-width="30" style="pointer-events:stroke"/></g>
+<g transform="translate(1130 130)">
 <circle r="56" fill="#0003" stroke="#fff2"/>
 <g id="arm">
 <rect x="-90" y="-45" width="590" height="90" fill="transparent"/>
@@ -306,11 +312,11 @@ body:has(#fold) #panel{visibility:hidden}
 <circle r="22" fill="#1d1d21" stroke="#ccd" stroke-width="4"/>
 </g>
 </svg></div>
-<section id="panel"><div class="bar"><div id="fill"></div></div><p id="time"></p>
-<nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="mode" aria-label="Classic-Modus"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0116 0v10H4zm3 1h10a5 5 0 00-10 0zm0 3v3h10v-3z" fill-rule="evenodd"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
+<section id="panel"><nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="mode" aria-label="Classic-Modus"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0116 0v10H4zm3 1h10a5 5 0 00-10 0zm0 3v3h10v-3z" fill-rule="evenodd"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
 </main>
 <div id="lib" hidden><div id="deco"><i class="arch"></i><i class="tube l"></i><i class="tube r"></i><i class="grill"></i><i class="coin">EINWURF</i></div><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><h2 id="marquee">JUKEBOX</h2><p id="libmsg"></p><div id="shelf"></div><footer><small id="cnt"></small><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="shuf">Shuffle</button><button id="add">Playlist per Link</button></div></footer></div>
 <div id="card" hidden><div><header><b id="ct"></b><button id="cx">Fertig</button></header><input id="q" type="search" placeholder="Song oder Album" autocorrect="off"><div id="rows"></div></div></div>
+<div id="clock" aria-hidden="true"><b></b><span></span></div>
 <div id="wind"></div>
 <div id="setup"><div>
 <h1>Rille mit Spotify verbinden</h1>
@@ -440,9 +446,9 @@ function tint(url){
  };
  im.src=url+'?farbe';
 }
-let armAt=0, turn=0, swapping=false, flick=0, drawn=0;
+let ringSmooth=0, seekHold=0, ringAt=null, ringDrawn=-1, armAt=0, turn=0, swapping=false, flick=0, drawn=0;
 const wait_=ms=>new Promise(r=>setTimeout(r,ms));
-let shown={};
+let shown={}, side=0;
 function paintSong(){
  shown={img:s.img,al:s.al};
  const u=s.img;setTimeout(()=>tint(u),500);
@@ -464,6 +470,7 @@ async function flip(me){
  await wait_(160);if(me!==turn)return;
  await p.animate([f(1,1),f(.02,1.08)],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
  if(me!==turn)return;
+ side^=1;$('side').textContent='Seite '+'AB'[side];
  paintSong();speed=0;
  p.getAnimations().forEach(x=>x.cancel());
  p.animate([f(.02,1.08),f(1,1)],{duration:430,easing:'cubic-bezier(.15,.7,.25,1)'});
@@ -479,6 +486,7 @@ async function swap(){
  document.querySelectorAll('.ghost').forEach(g=>g.remove());
  $('plate').style.transformOrigin='';
  if((shown.img&&s.img===shown.img)||(shown.al&&s.al===shown.al))return flip(me);
+ side=0;$('side').textContent='Seite A';
  const move={duration:430,easing:'cubic-bezier(.25,.8,.25,1)'};
  const els=[$('sleeve'),$('plate')], olds=els.map(el=>{
   const g=el.cloneNode(true),from=el.style.transform||'translate3d(0px,0,0)';
@@ -504,6 +512,7 @@ const lookAhead=()=>setTimeout(async()=>{
 function show(n){
  if(n.id===skipId&&Date.now()<skipUntil)return;
  const changed=n.id!==s.id;
+ if(!changed&&Date.now()<seekHold)n={...n,pos:now()};
  if(changed&&s.id&&flick<=0){history_.push({...s});if(history_.length>20)history_.shift()}
  s={...n,at:Date.now()};icon();
  if(changed){upcoming=null;swap();lookAhead()}
@@ -547,6 +556,10 @@ function frame(ts){
  const p=now();
  if(!drag)angle+=((s.playing&&!swapping?101+21*p/s.dur:84)-angle)*Math.min(1,dt*4);
  if(demo&&p>=s.dur){s.pos=0;s.at=Date.now()}
+ const goalFrac=ringAt??(s.id?(scr&&drag?aim(scr):p)/s.dur:0);
+ ringSmooth+=(goalFrac-ringSmooth)*(ringAt===null?Math.min(1,dt*14):1);
+ const frac=ringSmooth;
+ if(Math.abs(frac-ringDrawn)>.0005){ringDrawn=frac;const a=frac*6.2832;$('prog').setAttribute('stroke-dasharray',`${frac*2299.7} 2300`);$('knob').setAttribute('cx',366*Math.sin(a));$('knob').setAttribute('cy',-366*Math.cos(a))}
  if(rot!==drawn&&(drawn=rot)!==null)$('spin').setAttribute('transform',`rotate(${rot})`);
  hiss();
  if(Math.abs(angle-armAt)>.02)$('arm').setAttribute('transform',`rotate(${armAt=angle})`);
@@ -603,7 +616,7 @@ document.addEventListener('pointerdown',stir);stir();
 const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('deck').getScreenCTM().inverse());
 const dirAt=e=>{const q=pt(e);return Math.atan2(q.y-400,q.x-760)*180/Math.PI};
 let scr=null,ac,out,snd={},nextS=0,lastDir=0;
-const aim=d=>Math.abs(d.turn)<120?d.from:Math.round(Math.max(0,Math.min(s.dur-3000,d.from+d.turn*100)));
+const aim=d=>Math.round(Math.max(0,Math.min(s.dur-3000,d.from+d.turn*100*Math.min(1,Math.abs(d.turn)/120))));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac){ac.close().catch(()=>{});ac=null}});
 let proc,rate=0,target=0,head=0,moved=0,wind=false;
 function voice(sr){
@@ -667,7 +680,7 @@ plate.onpointerup=plate.onpointercancel=async e=>{
  if(!scr||e.pointerId!==scr.id)return;
  const d=scr;scr=null;
  if(!drag){if(e.type==='pointerup')toggle(!s.playing);return}
- s.pos=aim(d);$('wind').classList.remove('on');s.at=Date.now();
+ s.pos=aim(d);seekHold=Date.now()+2000;$('wind').classList.remove('on');s.at=Date.now();
  await cmd('/seek?position_ms='+s.pos,'PUT');
  drag=false;
  if(d.was)toggle(true);
@@ -730,7 +743,6 @@ function fetchLib(kind,onPage){
  })().finally(()=>delete pending[kind]));
 }
 function showList(items){
- if(grabbing)return;
  if(JSON.stringify(items)===JSON.stringify(list))return;
  const x=$('shelf').scrollLeft;list=items;draw();$('shelf').scrollLeft=x;flow();$('libmsg').textContent='';
 }
@@ -749,7 +761,6 @@ async function library(kind){
 }
 setTimeout(async()=>{if(!store.get('rt'))return;try{await fetchLib('albums');await fetchLib('playlists')}catch(e){}},1500);
 $('out').addEventListener('click',()=>['albums','playlists'].forEach(k=>store.set('lib_'+k,null)));
-const grabbing=false;
 const start=body=>api('/play','PUT',JSON.stringify(body));
 async function playLike(x){
  const uris=[x.uri], seen=new Set([x.name.toLowerCase()]), more=[];
@@ -903,7 +914,7 @@ const deck=$('stage'), slide=x=>['sleeve','plate'].forEach(i=>{const l=$(i).styl
  l.transition=x?'none':'transform .35s ease-out,opacity .35s';l.transform=x?`translate3d(${x}px,0,0)`:'';l.opacity=''});
 const fly=d=>['sleeve','plate'].forEach(i=>{const l=$(i).style;l.transition='transform .28s ease-in,opacity .28s';l.transform=`translate3d(${d*700}px,0,0)`;l.opacity=0});
 deck.addEventListener('pointerdown',e=>{
- if(sw||e.target.closest('#plate,#arm'))return;
+ if(sw||e.target.closest('#plate,#arm,#seekring'))return;
  sw={x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId,cover:!!e.target.closest('#sleeve')&&!document.body.classList.contains('idle')};deck.setPointerCapture(e.pointerId);
 });
 deck.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id){sw.dx=e.clientX-sw.x;sw.dy=e.clientY-sw.y;if(!sw.raf)sw.raf=requestAnimationFrame(()=>{if(sw){sw.raf=0;slide(Math.abs(sw.dx)>Math.abs(sw.dy)?sw.dx*.7:0)}})}});
@@ -940,7 +951,7 @@ const mq=matchMedia('(orientation:portrait)');
 let classic=false;
 function orient(){
  const p=mq.matches;
- document.querySelectorAll('#stage svg').forEach(x=>x.setAttribute('viewBox',p?(classic?'370 -350 840 1200':'390 -490 810 1320'):'0 0 1200 840'));
+ document.querySelectorAll('#stage svg').forEach(x=>x.setAttribute('viewBox',p?(classic?'370 -350 840 1200':'390 -490 810 1320'):'0 0 1200 905'));
  $('pos').setAttribute('transform',classic?(p?'translate(595 -390) scale(.5)':'translate(8 180) scale(.55)'):p?'translate(430 -560)':'');
 }
 mq.addEventListener('change',orient);orient();
@@ -984,6 +995,32 @@ function setMode(on){
 $('mode').onclick=()=>setMode(!classic);
 setTimeout(()=>{if(store.get('classic')==='1')setMode(true)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.firstChild.style.backgroundImage=`url("${e.target.dataset.img}")`;io.unobserve(e.target)}),{rootMargin:'200px'});
+const ringFrac=e=>{const q=pt(e);return (Math.atan2(q.x-760,400-q.y)/6.2832+1)%1};
+const hit=$('ringhit');
+hit.addEventListener('pointerdown',e=>{if(!s.id)return;hit.setPointerCapture(e.pointerId);ringAt=ringFrac(e)});
+hit.addEventListener('pointermove',e=>{
+ if(ringAt===null)return;
+ const f=ringFrac(e);ringAt=Math.abs(f-ringAt)>.5?(ringAt>.5?.999:0):f;
+ $('wind').textContent=fmt(ringAt*s.dur)+' / '+fmt(s.dur);$('wind').classList.add('on');
+});
+const ringEnd=async e=>{
+ if(ringAt===null)return;
+ const ms=Math.round(Math.min(ringAt*s.dur,s.dur-2000));ringAt=null;$('wind').classList.remove('on');
+ if(e.type==='pointercancel')return;
+ s.pos=Math.max(0,ms);s.at=Date.now();seekHold=Date.now()+2000;await cmd('/seek?position_ms='+s.pos,'PUT');
+};
+hit.addEventListener('pointerup',ringEnd);hit.addEventListener('pointercancel',ringEnd);
+let lastTouch=Date.now();
+['pointerdown','pointerup'].forEach(n=>document.addEventListener(n,()=>{lastTouch=Date.now();document.body.classList.remove('standby')},true));
+setInterval(()=>{
+ const rest=!s.playing&&$('setup').hidden&&$('lib').hidden&&$('card').hidden&&!folded&&Date.now()-lastTouch>15000;
+ if(s.playing)lastTouch=Math.max(lastTouch,Date.now()-7000);
+ document.body.classList.toggle('standby',rest);
+ if(!rest)return;
+ const d=new Date();
+ $('clock').firstChild.textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ $('clock').lastChild.textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+},1000);
 const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
