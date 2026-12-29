@@ -214,6 +214,17 @@ html.classic #cnt{color:#8c2318!important;margin:0}
 #fold,#card,#lib,#setup,#bg,#wind{position:absolute!important}
 #fold{background:linear-gradient(var(--l) 34px,#000a 170px)!important}
 #fold.gone{background:linear-gradient(var(--l) 34px,#0000 170px)!important}
+:root{--comp:hsl(95 62% 50%)}
+#fold .front{background:none!important;box-shadow:none!important}
+#fold .page{border-radius:2px 5px 5px 2px;box-shadow:inset 0 0 0 1px #fff5,inset 0 0 40px #0006,3px 3px 0 #d9cfba,6px 6px 0 #00000055,0 34px 60px #000b}
+#fold .back{padding:0;justify-content:flex-end;gap:4px;overflow:hidden;border-radius:5px 2px 2px 5px;box-shadow:inset 0 0 0 1px #fff5,-3px 3px 0 #d9cfba,-6px 6px 0 #00000055,0 34px 60px #000b}
+#fold .back i{position:absolute;inset:10px;width:auto;border-radius:2px;box-shadow:inset 0 0 30px #0008}
+#fold .back::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--grain),linear-gradient(270deg,#000b,#fff4 2.5%,#0006 5%,transparent 16%),linear-gradient(transparent 55%,#000d 94%),linear-gradient(125deg,#ffffff30,transparent 30% 75%,#0005),radial-gradient(circle,transparent 0 40%,#ffffff14 40.6%,transparent 41.6%),radial-gradient(circle at 3% 97%,#fff5,transparent 7%),radial-gradient(circle at 97% 3%,#fff4,transparent 6%)}
+#fold .back b,#fold .back span{position:relative;z-index:1;padding:0 26px;text-shadow:0 2px 8px #000}
+#fold .back span{padding-bottom:26px}
+#fold .page footer{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;padding-top:8px;border-top:1px solid #fff5;margin:0}
+#fold .shutfold{background:#2b2630!important;z-index:2}
+body:has(#fold) #panel{visibility:hidden}
 </style>
 </head>
 <body>
@@ -322,7 +333,7 @@ const icon=()=>$('pp').querySelector('path').setAttribute('d',s.playing?'M6 4h4v
 
 for(let r=146;r<=334;r+=6)$('grooves').insertAdjacentHTML('beforeend',`<circle r="${r}"/>`);
 const rnd=(a,b)=>a+Math.random()*(b-a), TAU=6.283;
-const designs=[['Glitzer','var(--v)',.62,'glitter'],['Galaxie','#0b0624',1,'galaxy','stars'],['Neon','#08080c',1,'neon','comets'],['Hologramm','#bbb',1,'holo','comets'],['Marmor','var(--v)',.95,'marble'],['Picture Disc','#111',1,'cover'],['Eigene Farbe','var(--own)',.94],['Lava','#200404',1,'lava','bubbles'],['Aurora','#04141c',1,'aurora','ribbons'],['Synthwave','#1a0533',1,'synth','comets'],['Gold','#c9992e',1,'gold','stars'],['Tie-Dye','#333',1,'tiedye'],['Sakura','#f4b6c8',1,'sakura','petals'],['Equalizer','#0a0a12',1,'','eq'],['Flüssig Weiß','#aab4c2',.3,'','liquid'],['Flüssig Songfarbe','#aab4c2',.3,'','liquidc']];
+const designs=[['Glitzer','var(--v)',.62,'glitter'],['Galaxie','#0b0624',1,'galaxy','stars'],['Neon','#08080c',1,'neon','comets'],['Hologramm','#bbb',1,'holo','comets'],['Marmor','var(--v)',.95,'marble'],['Picture Disc','#111',1,'cover'],['Eigene Farbe','var(--own)',.94],['Lava','#200404',1,'lava','bubbles'],['Aurora','#04141c',1,'aurora','ribbons'],['Synthwave','#1a0533',1,'synth','comets'],['Gold','#c9992e',1,'gold','stars'],['Tie-Dye','#333',1,'tiedye'],['Sakura','#f4b6c8',1,'sakura','petals'],['Equalizer','#0a0a12',1,'','eq'],['Flüssig Weiß','#aab4c2',.3,'','liquid'],['Flüssig Songfarbe','#aab4c2',.3,'','liquidc'],['Komplementär','var(--comp)',.82,'glitter']];
 const cache={};
 function skin(kind){
  if(cache[kind])return cache[kind];
@@ -399,7 +410,7 @@ async function api(path,method='GET',body){
  return method==='GET'&&r.status===200?r.json():null;
 }
 function fit(id,text){const e=$(id);e.textContent=text;while(e.getComputedTextLength()>250&&text.length>3){text=text.slice(0,-1);e.textContent=text.trim()+'…'}}
-function paint(h,c){if(document.documentElement.classList.contains('classic'))return;document.querySelector('meta[name=theme-color]').content=`hsl(${h}, ${Math.round(c*.6)}%, 11%)`;const set=(k,sat,l)=>document.documentElement.style.setProperty(k,`hsl(${h} ${sat}% ${l}%)`);set('--v',c,37);set('--l',c*.6,11);set('--a',c,84);set('--d',c*.5,17);set('--m',c*.35,82)}
+function paint(h,c){if(document.documentElement.classList.contains('classic'))return;document.querySelector('meta[name=theme-color]').content=`hsl(${h}, ${Math.round(c*.6)}%, 11%)`;const set=(k,sat,l)=>document.documentElement.style.setProperty(k,`hsl(${h} ${sat}% ${l}%)`);set('--v',c,37);document.documentElement.style.setProperty('--comp',c<12?'hsl(0 0% 78%)':`hsl(${(h+180)%360} ${Math.max(62,c)}% 50%)`);set('--l',c*.6,11);set('--a',c,84);set('--d',c*.5,17);set('--m',c*.35,82)}
 function tint(url){
  if(!url)return paint(275,35);
  const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>paint(275,35);
@@ -801,7 +812,13 @@ function card(title,search){
  job++;$('rows').className='';$('card').hidden=false;$('ct').textContent=title;$('q').hidden=!search;$('q').value='';note(demo?'Verbinde zuerst Spotify.':'');
  return !demo&&job;
 }
-let folded=null;
+let folded=null, faint='';
+function faintGrain(){
+ if(faint)return faint;
+ const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');
+ for(let i=0;i<5000;i++){g.fillStyle=Math.random()<.5?'#fff':'#000';g.globalAlpha=Math.random()*.09;g.fillRect(Math.random()*160,Math.random()*160,1,1)}
+ return faint=c.toDataURL();
+}
 async function tracks(){
  if(!s.id||folded)return;
  const art=$('art').getBoundingClientRect(), song=s;
@@ -810,9 +827,15 @@ async function tracks(){
  box.innerHTML='<div class="book"><div class="page"><h3>Titelliste</h3><div class="list">Lädt …</div></div><div class="leaf"><div class="front"></div><div class="back"><i></i><b></b><span></span></div></div></div><button class="shutfold">Schließen</button>';
  const q=c=>box.querySelector(c), book=q('.book'), leaf=q('.leaf'), list=q('.list');
  book.style.cssText=`left:${left}px;top:${top}px;width:${P}px;height:${P}px`;
- if(song.img)q('.front').style.backgroundImage=q('.back i').style.backgroundImage=`url("${song.img}")`;
+ if(song.img)q('.back i').style.backgroundImage=`url("${song.img}")`;
+ const copy=$('sleeve').querySelector('svg').cloneNode(true);
+ copy.querySelector('#pos').removeAttribute('transform');
+ copy.querySelectorAll('[transform^="rotate(-4"]').forEach(g=>g.removeAttribute('transform'));
+ copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ copy.setAttribute('viewBox','30 100 600 600');copy.style.cssText='width:100%;height:100%;overflow:visible;pointer-events:none';
+ q('.front').append(copy);
  q('.back b').textContent=song.name;q('.back span').textContent=song.by;
- box.style.setProperty('--grain',`url(${$('grain').getAttribute('href')})`);
+ box.style.setProperty('--grain',`url(${faintGrain()})`);
  document.body.append(box);$('sleeve').style.visibility='hidden';
  const from=`translate(${art.left+art.width/2-innerWidth/2}px,${art.top+art.height/2-innerHeight/2}px) scale(${art.width*.94/P}) rotate(-4deg)`;
  const opt={duration:420,easing:'cubic-bezier(.3,.8,.25,1)',fill:'both'}, swing={duration:780,delay:300,easing:'cubic-bezier(.45,.05,.2,1)',fill:'both'};
@@ -833,6 +856,7 @@ async function tracks(){
  try{
   const j=await get('https://api.spotify.com/v1/albums/'+song.alId+'/tracks?limit=50');
   list.textContent='';
+  const foot=document.createElement('footer');foot.textContent=`Seite A, ${j.items.length} Titel, ${Math.round(j.items.reduce((n,x)=>n+x.duration_ms,0)/60000)} Minuten`;list.after(foot);
   j.items.forEach((x,i)=>{
    const b=document.createElement('button'),n=document.createElement('small'),t=document.createElement('span'),d=document.createElement('small');
    n.textContent=String(i+1).padStart(2,'0');t.textContent=x.name;d.textContent=fmt(x.duration_ms);b.append(n,t,d);
