@@ -211,8 +211,9 @@ html.classic #cnt{color:#8c2318!important;margin:0}
 #fold .list .now{color:var(--a);font-weight:600;background:#ffffff14;box-shadow:inset 3px 0 var(--a)}
 #fold .back b{font:600 24px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 #fold .back span{font-size:14px;letter-spacing:.24em;text-transform:uppercase}
-#fold .front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain),linear-gradient(90deg,#0007,#fff5 2%,#0004 3.5%,transparent 6%),linear-gradient(125deg,#ffffff38,transparent 35% 70%,#0004),radial-gradient(circle,transparent 0 44%,#ffffff1c 44.6%,transparent 45.4%);box-shadow:inset 0 0 0 1px #fff6}
 #fold,#card,#lib,#setup,#bg,#wind{position:absolute!important}
+#fold{background:linear-gradient(var(--l) 34px,#000a 170px)!important}
+#fold.gone{background:linear-gradient(var(--l) 34px,#0000 170px)!important}
 </style>
 </head>
 <body>
@@ -737,6 +738,18 @@ setTimeout(async()=>{if(!store.get('rt'))return;try{await fetchLib('albums');awa
 $('out').addEventListener('click',()=>['albums','playlists'].forEach(k=>store.set('lib_'+k,null)));
 const grabbing=false;
 const start=body=>api('/play','PUT',JSON.stringify(body));
+async function playLike(x){
+ const uris=[x.uri], seen=new Set([x.name.toLowerCase()]), more=[];
+ try{
+  for(const a of x.artists.slice(0,2))for(const off of [0,10]){
+   const j=await get('https://api.spotify.com/v1/search?type=track&limit=10&offset='+off+'&q='+encodeURIComponent('artist:"'+a.name+'"'));
+   for(const t of j.tracks.items){const k=t.name.toLowerCase();if(!seen.has(k)){seen.add(k);more.push(t.uri)}}
+  }
+ }catch(e){}
+ more.sort(()=>Math.random()-.5);
+ await api('/shuffle?state=false','PUT').catch(()=>{});
+ await start({uris:uris.concat(more)});
+}
 async function put(mix){
  mix=mix===true;
  const it=list[cur];if(!it)return;
@@ -847,7 +860,7 @@ $('q').oninput=()=>{clearTimeout(typing);typing=setTimeout(async()=>{
  try{
   const j=await get('https://api.spotify.com/v1/search?type=track,album&limit=8&q='+encodeURIComponent(q));
   if(my!==job)return;note('');
-  j.tracks.items.forEach(x=>row(x.name,'Song, '+by(x),x.album.images.at(-1)?.url,()=>start({uris:[x.uri]})));
+  j.tracks.items.forEach(x=>row(x.name,'Song, '+by(x),x.album.images.at(-1)?.url,()=>playLike(x)));
   j.albums.items.forEach(x=>row(x.name,'Album, '+by(x),x.images.at(-1)?.url,()=>start({context_uri:x.uri})));
   if(!$('rows').children.length)note('Nichts gefunden.');
  }catch(e){note(e.message)}
