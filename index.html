@@ -255,15 +255,35 @@ footer>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 html[data-deck=modern] #lib{color:#1d232a;background:linear-gradient(var(--l) 30px,transparent 110px),repeating-linear-gradient(0deg,#ffffff40 0 1px,transparent 1px 3px),linear-gradient(135deg,#f1f3f5,#a9aeb4)!important}
 html[data-deck=modern] #lib button{color:#1d232a!important;background:linear-gradient(#fff,#d5d9de)!important;border:1px solid #8d949c!important;box-shadow:0 2px 6px #0003!important}
 html[data-deck=modern] #lib button.sel,html[data-deck=modern] #lib #go{background:#1d232a!important;color:#fff!important}
-html[data-deck=dj] #lib{color:#e8ecf0;text-transform:uppercase;letter-spacing:.06em;background:linear-gradient(var(--l) 30px,transparent 110px),repeating-linear-gradient(90deg,#e8ecf066 0 3px,transparent 3px 14px) 0 100%/100% 10px no-repeat,radial-gradient(#ffffff14 1px,transparent 2px) 0 0/14px 14px,linear-gradient(#24262a,#08090a)!important}
-html[data-deck=dj] #lib button{border-radius:8px!important;background:linear-gradient(#3a3d43,#16171a)!important;border:1px solid #6a7078!important;color:#fff!important}
-html[data-deck=dj] #lib button.sel,html[data-deck=dj] #lib #go{background:#ff3b30!important;border-color:#ff8a83!important;box-shadow:0 0 18px #ff3b3088!important}
 html[data-deck=dj] .sl i{box-shadow:0 0 0 1px #6a7078,0 0 30px #ff3b3044!important;border-radius:2px}
 html[data-deck=lux] #lib{color:#e8ca85;font-family:Georgia,serif;background:linear-gradient(var(--l) 30px,transparent 110px),linear-gradient(115deg,transparent 40%,#ffffff12 50%,transparent 60%),radial-gradient(ellipse at 50% 30%,#3a2a1f,#050303 75%)!important;box-shadow:inset 0 0 0 1px #d4af62,inset 0 0 0 9px #0b0705,inset 0 0 0 10px #d4af6288}
 html[data-deck=lux] #lib button{background:linear-gradient(#241a12,#0b0705)!important;border:1px solid #d4af62!important;color:#f0d9a0!important}
 html[data-deck=lux] #lib button.sel,html[data-deck=lux] #lib #go{background:linear-gradient(135deg,#ffeab0,#b8903f)!important;color:#1b1208!important}
 html[data-deck=lux] .sl i{box-shadow:0 0 0 2px #d4af62,0 30px 50px #000c!important}
 html[data-deck=modern] #lib::before,html[data-deck=dj] #lib::before,html[data-deck=lux] #lib::before{display:none}
+html[data-deck=dj] #lib{color:#e8ecf0;font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(var(--l) 30px,transparent 120px),radial-gradient(ellipse 90% 55% at 50% 100%,#ff3b3024,transparent),linear-gradient(#1c1e22,#08090a)!important}
+html[data-deck=dj] #lib button{height:48px!important;margin:0 5px;padding:0 24px;font:600 15px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e8ecf0!important;background:linear-gradient(#2c2f35,#17181c)!important;border:1px solid #3d414a!important;border-radius:10px!important;box-shadow:inset 0 1px 0 #ffffff1f,0 4px 10px #0008!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-deck=dj] #lib header>button{min-width:128px}
+html[data-deck=dj] #lib nav{display:flex;gap:4px;padding:4px!important;background:#0d0e11!important;border:1px solid #3d414a!important;border-radius:13px!important;box-shadow:inset 0 2px 6px #000a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-deck=dj] #lib nav button{height:40px!important;min-width:140px;margin:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#9aa0a8!important}
+html[data-deck=dj] #lib footer button{min-width:190px;margin:4px 6px}
+html[data-deck=dj] #lib nav button.sel,html[data-deck=dj] #lib #go{color:#fff!important;background:linear-gradient(#ff4d42,#d9261c)!important;border-color:#ff7a72!important;box-shadow:inset 0 1px 0 #ffffff55,0 0 18px #ff3b3066!important}
+html[data-deck=dj] #lib button:active{transform:translateY(2px)}
+html[data-deck=dj] #lib button[hidden]{display:none}
+#lib #libmsg{margin-top:12px}
+html[data-deck=modern] #clock,html[data-deck=dj] #clock,html[data-deck=lux] #clock{left:3vw;width:25vw;text-align:center}
+html[data-deck=modern] #clock b,html[data-deck=dj] #clock b,html[data-deck=lux] #clock b{font-size:min(7.6vw,92px);font-variant-numeric:tabular-nums}
+html[data-deck=modern] #clock span,html[data-deck=dj] #clock span,html[data-deck=lux] #clock span{display:block;font-size:13px;margin-top:10px}
+html[data-deck=modern] #clock{color:#f4f6f8}
+html[data-deck=modern] #clock b{font-family:-apple-system,'Helvetica Neue',sans-serif;font-weight:200;letter-spacing:.01em}
+html[data-deck=modern] #clock span{font-family:-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.24em;border-top:1px solid #ffffff66;padding-top:10px}
+html[data-deck=dj] #clock{padding:14px 4px;border-radius:10px;background:linear-gradient(#1c1e22,#08090a);border:1px solid #3d414a;box-shadow:0 14px 34px #000b,inset 0 -3px #ff3b30}
+html[data-deck=dj] #clock b{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.06em;color:#ff4d42;text-shadow:0 0 18px #ff3b3099}
+html[data-deck=dj] #clock span{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#c9ced4}
+html[data-deck=lux] #clock{color:#e8ca85;text-shadow:0 4px 18px #000c}
+html[data-deck=lux] #clock b{font-family:Didot,'Bodoni 72',Georgia,serif;font-weight:400;letter-spacing:.04em}
+html[data-deck=lux] #clock span{font-family:Georgia,serif;font-style:italic;font-size:15px;padding:9px 0;border-top:1px solid #d4af62aa;border-bottom:1px solid #d4af62aa}
+@media(orientation:portrait){html[data-deck=modern] #clock,html[data-deck=dj] #clock,html[data-deck=lux] #clock{left:50%;width:300px;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
