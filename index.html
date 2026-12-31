@@ -284,6 +284,15 @@ html[data-deck=lux] #clock{color:#e8ca85;text-shadow:0 4px 18px #000c}
 html[data-deck=lux] #clock b{font-family:Didot,'Bodoni 72',Georgia,serif;font-weight:400;letter-spacing:.04em}
 html[data-deck=lux] #clock span{font-family:Georgia,serif;font-style:italic;font-size:15px;padding:9px 0;border-top:1px solid #d4af62aa;border-bottom:1px solid #d4af62aa}
 @media(orientation:portrait){html[data-deck=modern] #clock,html[data-deck=dj] #clock,html[data-deck=lux] #clock{left:50%;width:300px;transform:translateX(-50%)}}
+.flying{position:absolute;z-index:6;background:center/cover;box-shadow:0 30px 60px #000a;pointer-events:none}
+#more{position:absolute;bottom:calc(100% - 12px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,104px);gap:6px;padding:12px;border-radius:28px;background:linear-gradient(135deg,#ffffff2e,#ffffff10),color-mix(in srgb,var(--l) 78%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid #ffffff2e;box-shadow:0 18px 40px #000a;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+#more[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.9)}}
+#more button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:78px;margin:0;padding:0;border-radius:18px;background:#ffffff14;font-size:12px}
+#more button.on{background:#ffffff40}
+#more svg{width:24px;height:24px;fill:currentColor}
+#more button::after{content:attr(aria-label)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s}
 </style>
 </head>
 <body>
@@ -364,7 +373,7 @@ html[data-deck=lux] #clock span{font-family:Georgia,serif;font-style:italic;font
 <circle r="22" fill="#1d1d21" stroke="#ccd" stroke-width="4"/>
 </g>
 </svg></div>
-<section id="panel"><nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="mode" aria-label="Classic-Modus"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0116 0v10H4zm3 1h10a5 5 0 00-10 0zm0 3v3h10v-3z" fill-rule="evenodd"/></svg></button><button id="dev" aria-label="Wiedergabegerät"><svg viewBox="0 0 24 24"><path d="M6 2h12v20H6zm6 3a1.6 1.6 0 100 3.2A1.6 1.6 0 0012 5zm0 5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" fill-rule="evenodd"/></svg></button><button id="color" aria-label="Vinylfarbe"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></nav><p id="msg"></p></section>
+<section id="panel"><div id="more" hidden><button id="find" aria-label="Suche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg></button><button id="queue" aria-label="Als Nächstes"><svg viewBox="0 0 24 24"><path d="M3 5h13v3H3zM3 11h13v3H3zM3 17h9v3H3zM17 12l6 4-6 4z"/></svg></button><button id="crk" aria-label="Knistern"><svg viewBox="0 0 24 24"><path d="M2 11h3v2H2zM6 7h2v10H6zM10 3h2v18h-2zM14 8h2v8h-2zM18 10h2v4h-2z"/></svg></button><button id="mode" aria-label="Spieler"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0116 0v10H4zm3 1h10a5 5 0 00-10 0zm0 3v3h10v-3z" fill-rule="evenodd"/></svg></button><button id="dev" aria-label="Geräte"><svg viewBox="0 0 24 24"><path d="M6 2h12v20H6zm6 3a1.6 1.6 0 100 3.2A1.6 1.6 0 0012 5zm0 5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" fill-rule="evenodd"/></svg></button><button id="color" aria-label="Platte"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 7a3 3 0 110 6 3 3 0 010-6z"/></svg></button></div><nav id="dock"><button id="libbtn" aria-label="Bibliothek"><svg viewBox="0 0 24 24"><path d="M3 4h3v16H3zM8 4h3v16H8zM13 5l3-1 5 15-3 1z"/></svg></button><button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="morebtn" aria-label="Mehr"><svg viewBox="0 0 24 24"><path d="M5 10a2 2 0 110 4 2 2 0 010-4zm7 0a2 2 0 110 4 2 2 0 010-4zm7 0a2 2 0 110 4 2 2 0 010-4z"/></svg></button></nav><p id="msg"></p></section>
 </main>
 <div id="lib" hidden><div id="deco"><i class="arch"></i><i class="tube l"></i><i class="tube r"></i><i class="grill"></i><i class="coin">EINWURF</i></div><header><button id="close">Zurück</button><nav><button data-k="albums">Alben</button><button data-k="playlists">Playlists</button></nav><button id="out">Trennen</button></header><h2 id="marquee">JUKEBOX</h2><p id="libmsg"></p><div id="shelf"></div><footer><small id="cnt"></small><b id="capn"></b><span id="caps"></span><div><button id="go">Auflegen</button><button id="shuf">Shuffle</button><button id="add">Playlist per Link</button></div></footer></div>
 <div id="card" hidden><div><header><b id="ct"></b><button id="cx">Fertig</button></header><input id="q" type="search" placeholder="Song oder Album" autocorrect="off"><div id="rows"></div></div></div>
@@ -555,7 +564,7 @@ async function swap(){
  }
  setSide(nextSide);
  const move={duration:430,easing:'cubic-bezier(.25,.8,.25,1)'};
- const els=[$('sleeve'),$('plate'),$('rl')], olds=els.map(el=>{
+ const els=[...(Date.now()<flown?[]:[$('sleeve')]),$('plate'),$('rl')], olds=els.map(el=>{
   const g=el.cloneNode(true),from=el.style.transform||'translate3d(0px,0,0)';
   g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.className='ghost';
   el.after(g);return [g,from];
@@ -621,7 +630,7 @@ function frame(ts){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if((scr&&drag)||sw||swapping)speed=0;
- else speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*2.2);
+ else speed+=((s.playing&&!drag?200:0)-speed)*Math.min(1,dt*PLATTER[classic?'classic':player][s.playing&&!drag?0:1]);
  rot=(rot+speed*dt)%360;
  if(liquid&&!sw&&!swapping)slosh(dt);
  $('stage').classList.toggle('still',!s.playing||!!sw||swapping);
@@ -862,6 +871,7 @@ async function playLike(x){
 async function put(mix){
  mix=mix===true;
  const it=list[cur];if(!it)return;
+ flyCover(it);
  $('lib').hidden=true;
  const toast=t=>{$('wind').textContent=t;$('wind').classList.add('on');setTimeout(()=>$('wind').classList.remove('on'),3000)};
  const shuffle=()=>api('/shuffle?state='+mix,'PUT').catch(()=>{});
@@ -1159,6 +1169,9 @@ function plinth(){
  const b=el.querySelector('#startb');if(b)b.onpointerdown=e=>{e.stopPropagation();if(s.id)toggle(!s.playing)};
 }
 function setDeck(name){
+ document.startViewTransition?document.startViewTransition(()=>applyDeck(name)):applyDeck(name);
+}
+function applyDeck(name){
  player=name==='classic'||!DECKS[name]?'':name;
  document.documentElement.dataset.deck=player;store.set('deck',player);plinth();setMode(name==='classic');
 }
@@ -1201,6 +1214,27 @@ function editor(){
  apply();
 }
 applyLabel();
+const PLATTER={'':[1.5,.9],classic:[.9,.55],modern:[1.9,1.1],dj:[6,3.2],lux:[.75,.45]};
+let flown=0;
+function flyCover(it){
+ const el=$('shelf').children[cur]?.firstChild;
+ if(!el||!it.img||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const a=el.getBoundingClientRect(), f=document.createElement('div');
+ f.className='flying';f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;background-image:url("${it.img}")`;
+ const round=classic?'50%':'6px';
+ document.body.append(f);flown=Date.now()+4000;$('sleeve').style.opacity=0;
+ requestAnimationFrame(()=>{
+  const b=$('art').getBoundingClientRect();
+  f.animate([{transform:'none',borderRadius:round},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${b.width*.94/a.width}) rotate(-4deg)`,borderRadius:'4px'}],{duration:700,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'}).finished.then(()=>{
+   $('art').setAttribute('href',it.img);$('sleeve').style.opacity='';
+   f.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).finished.then(()=>f.remove());
+  });
+ });
+}
+const closeMore=()=>$('more').hidden=true;
+$('morebtn').onclick=()=>$('more').hidden=!$('more').hidden;
+$('more').addEventListener('click',closeMore);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#more,#morebtn'))closeMore()});
 const wake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('pointerdown',wake,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
